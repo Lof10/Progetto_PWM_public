@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Client order</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+        <link rel="stylesheet" href="FastFoodStyle.css">
+    </head>
+    <body>
+        <div>
+            <h1 id="r_name"></h1>
+            <h3 id="r_address">Address: </h3>
+            <h3 id="r_phone">Phone number: </h3>
+            <form id="clientOrderForm">
+                <div id="platesContainer" class="row">
+                    <!--Inserisci delle piccole card con informazioni dei piatti per l'ordine, come il prezzo, tempo di attesa,
+                    link al piatto FasfFoodMeal.html?id=**** ed un modo per selezionare la quantità-->
+                </div>
+                <div id="totalInfo">
+                    <!--Informazioni riguardo il prezzo e l'attesa totale stimate, aggiornate in tempo reale-->
+                    <h4 id="totPrice">Total price: </h4>
+                    <h4 id="totWait">Total wait time: </h4>
+                    <small style="display:block; color: gray; font-size: 0.8em;">
+                        *Dishes are prepared in parallel, so the total wait time is the maximum of the selected dishes' times.
+                    </small>
+                </div>
+                <!--Bottone per il submit-->
+                <button type="submit" class="btn btn-success mt-3">Place order</button>
+            </form>
+        </div>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
+        <script src="FastFoodScripts.js"></script>
+        <script>
+            //Funzione per il redirect post homepage per i clienti
+            document.addEventListener("DOMContentLoaded", async () => {
+                await mainRedirectPostHomeClient();
+            });
+            
+            //Parte per il recupero dell'id del ristorante dai parametri dell'URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const resId = urlParams.get("id");
+
+            //Parte per la fetch delle informazioni del ristorante
+            addEventListener("DOMContentLoaded", loadRestaurant)
+
+            async function loadRestaurant(){
+                try{
+                    const response = await fetch("/api/restaurants/"+resId);
+                    if(!response.ok){
+                        throw new Error("Server responded with "+response.status);
+                    }
+                    const restaurant = await response.json();
+                    if(!restaurant){
+                        alert("Restaurant not fuond!");
+                        window.history.back();
+                        return;
+                    }
+
+                    insertRestaurantData(restaurant);
+                } catch(err){
+                    console.error("Error while fetching restaurant: ", err);
+                    window.history.back();
+                }
+            }
+
+
+            //Parte per l'inserimento delle informazioni del ristorante
+            function insertRestaurantData(r) {
+                document.getElementById("r_name").innerText = r.name ?? "Unknown Restaurant";
+                const addressEl = document.getElementById("r_address");
+                addressEl.innerText = "Address: " + (r.address ?? "N/A");
+                const phoneEl = document.getElementById("r_phone");
+                phoneEl.innerText = "Phone number: " + (r.phone ?? "N/A");
+
+                document.title = "Ordering from " + (r.name ?? "??");
+
+                const platesContainer = document.getElementById("platesContainer");
+                platesContainer.innerHTML = "";
+                if (r.menu && r.menu.length > 0) {
+                    r.menu.forEach(item => {
+                    const meal = item.meal; // oggetto Meal popolato
+                    const card = document.createElement("div");
+                    card.className = "card col-3 m-2 p-2";
+                    card.innerHTML = `
+                    <img src="${meal.strMealThumb ?? "placeholder.png"}" 
+                        class="card-img-top" 
+                        alt="${meal.strMeal ?? "Meal"}">
+                    <div class="card-body">
+                        <h5 class="card-title">${meal.strMeal ?? "Unnamed meal"}</h5>
+                        <p class="card-text">Price: €${item.price?.toFixed(2) ?? "N/A"}</p>
+                        <p class="card-text">Wait: ${item.prepTime ?? "?"} min</p>
+                        <a href="FastFoodMeal.html?id=${meal._id}" 
+                        class="btn btn-sm btn-primary mb-2">Details</a>
+                        <div>
+                        <label for="qty-${meal._id}">Qty:</label>
+                        <input type="number" 
+                                id="qty-${meal._id}" 
+                                min="0" value="0" 
+                                class="form-control form-control-sm qty-input" 
+                                data-price="${item.price}" 
+                                data-wait="${item.prepTime}">
+                        </div>
+                    </div>
+                    `;
+
+                    platesContainer.appendChild(card);
+                    });
+
+                    // Listener per aggiornare totali in tempo reale
+                    document.querySelectorAll(".qty-input").forEach(input => {
+                        input.addEventListener("input", updateTotals);
+                    });
+                } else {
+                platesContainer.innerHTML = "<p>No plates available for this restaurant.</p>";
+                }
+            }
+
+            // Calcolo totale prezzo e attesa
+            function updateTotals() {
+            let totalPrice = 0;
+            let totalWait = 0;
+
+            document.querySelectorAll(".qty-input").forEach(input => {
+                const qty = parseInt(input.value) || 0;
+                const price = parseFloat(input.dataset.price) || 0;
+                const wait = parseInt(input.dataset.wait) || 0;
+
+                totalPrice += qty * price;
+                // ipotesi: il tempo totale è proporzionale alla quantità
+                if (qty > 0) {
+                    totalWait = Math.max(totalWait, wait);
+                }
+            });
+
+            document.getElementById("totPrice").innerText = "Total price: " + totalPrice.toFixed(2)+" €";
+            document.getElementById("totWait").innerText = "Total wait time: " + totalWait + " min";
+
+            //Ritorna i valori per ri usarli nel submit
+            return { totalPrice, totalWait };
+            }
+
+            //Recupero delle informazioni dell'utente che sta svolgendo l'ordine
+            let clientId = null;
+            document.addEventListener("DOMContentLoaded", async () => {
+                try {
+                    clientId = await getClientId();
+                    if (!clientId) {
+                        alert("You must be logged in as a client to place an order.");
+                        window.history.back();
+                        return;
+                    }
+                } catch (err) {
+                    console.error("Error while retrieving client ID:", err);
+                    alert("Could not verify client information.");
+                    window.history.back();
+                }
+            });
+
+            //Parte per il submit dell'ordine (con status di default "pending")
+            const form = document.getElementById("clientOrderForm");
+
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                // Costruisci l'array items
+                const items = [];
+                document.querySelectorAll(".qty-input").forEach(input => {
+                    const qty = parseInt(input.value) || 0;
+                    if (qty > 0) {
+                        items.push({
+                            meal: input.id.replace("qty-", ""), // l'_id del meal
+                            quantity: qty,
+                            price: qty * price // prezzo totale per questo piatto
+                        });
+                    }
+                });
+                if (items.length === 0) {
+                    alert("Please select at least one dish before placing the order.");
+                    return;
+                }
+                // Calcola totali con la funzione implementata precedentemente
+                const { totalPrice, totalWait } = updateTotals();
+                const orderData = {
+                    customerId: clientId,
+                    restaurantId: resId,
+                    items,
+                    totalPrice,
+                    waitTime: totalWait
+                };
+                try {
+                    const response = await fetch("/api/orders", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(orderData)
+                    });
+                    if (!response.ok) {
+                        const error = await response.json();
+                        throw new Error(error.message || "Order creation failed");
+                    }
+                    const createdOrder = await response.json();
+                    alert("Order placed successfully! Order ID: " + createdOrder._id);
+                    form.reset();
+                    updateTotals();
+                } catch (err) {
+                    console.error("Error placing order:", err);
+                    alert("Could not place the order: " + err.message);
+                }
+            });
+
+        </script>
+    </body>
+</html>

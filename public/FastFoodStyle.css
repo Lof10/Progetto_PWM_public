@@ -1,0 +1,268 @@
+/* -------------------- BASE -------------------- */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #fff8f0;
+    color: #333;
+    margin: 0;
+    padding: 20px;
+    line-height: 1.6;
+}
+
+/* CONTENITORI GENERALI */
+div, form#userSignInForm, .info_container, #edit_container, form#restaurantProfileForm {
+    max-width: 600px;
+    margin: 40px auto;
+    background-color: #fffaf0;
+    padding: 25px 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    text-align: center;
+}
+
+/* TITOLI */
+h1 {
+    color: #e63946;
+    text-align: center;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-shadow: 1px 1px 2px #f4a261;
+}
+
+h2 {
+    color: #f4a261;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+h3, h4 {
+    color: #e63946;
+    text-align: center;
+    margin: 15px 0 10px 0;
+}
+
+h5, h6 {
+    color: #1d3557;
+    margin: 10px 0 5px 0;
+}
+
+/* FORM E INPUT */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #1d3557;
+}
+
+.form-control,
+.form-select {
+    border-radius: 8px;
+    padding: 10px;
+    border: 1px solid #ced4da;
+    transition: all 0.2s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #ff6b01;
+    box-shadow: 0 0 5px rgba(255,107,1,0.3);
+    outline: none;
+}
+
+.btn-primary {
+    background-color: #ff6b01;
+    border: none;
+    font-weight: bold;
+    border-radius: 8px;
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-primary:hover {
+    background-color: #e65a00;
+    transform: translateY(-2px);
+}
+
+/* LINK */
+a {
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+a:hover {
+    text-decoration: underline;
+}
+
+/* NAVBAR */
+.homepage-header {
+    background-color: #fff3e6;
+    border-bottom: 2px solid #e63946;
+    padding: 24px 0;
+    margin-bottom: 32px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.homepage-header .fs-4 {
+    font-size: 2rem;
+    color: #e63946;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-left: 8px;
+    text-shadow: 1px 1px 2px #f4a261;
+}
+
+.homepage-header .nav-link {
+    color: #457b9d;
+    font-weight: 500;
+    border-radius: 6px;
+    padding: 8px 16px;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+
+.homepage-header .nav-link.active,
+.homepage-header .nav-link:hover {
+    background-color: #e63946;
+    color: #fff;
+    transform: scale(1.05);
+}
+
+/* CARDS GENERALI */
+.card, .fastfood-card, #platesContainer .card {
+    border-radius: 10px;
+    background-color: #fffdf8;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    transition: transform 0.2s, box-shadow 0.3s;
+    margin-bottom: 10px;
+}
+
+.card:hover, .fastfood-card:hover, #platesContainer .card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+
+.card-body {
+    padding: 12px 15px;
+}
+
+.card-title {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #e63946;
+    text-align: center;
+}
+
+.card-text {
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.order-status-select {
+    margin-top: 5px;
+    max-width: 150px;
+}
+
+/* IMMAGINI E PLATE PAGE */
+#plateimg, .card-img-top {
+    max-width: 100%;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: transform 0.3s;
+}
+#plateimg:hover, .card-img-top:hover {
+    transform: scale(1.05);
+}
+
+/* INGREDIENTI E ISTRUZIONI */
+#ingredientList {
+    list-style-type: disc;
+    padding-left: 20px;
+    margin-bottom: 15px;
+}
+
+#makingInstructions {
+    background-color: #fefae0;
+    padding: 12px;
+    border-radius: 10px;
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+/* PULSANTI SECONDARI */
+#tagbtn, #clientOrderForm .btn-success, #edit_container .btn-primary, #restaurantProfileForm .btn-primary {
+    font-weight: bold;
+    border-radius: 8px;
+    transition: all 0.3s;
+}
+
+#tagbtn {
+    background-color: #f4a261;
+    color: white;
+    border: none;
+    cursor: default;
+}
+#tagbtn:hover:enabled,
+#clientOrderForm .btn-success:hover,
+#edit_container .btn-primary:hover,
+#restaurantProfileForm .btn-primary:hover {
+    background-color: #e76f51;
+    transform: scale(1.05);
+}
+
+/* LINK TUTORIAL */
+a#tutorial {
+    display: inline-block;
+    margin-top: 15px;
+    font-weight: bold;
+    text-decoration: none;
+    color: #f4a261;
+    border: 2px solid #f4a261;
+    padding: 6px 12px;
+    border-radius: 8px;
+    transition: all 0.3s;
+}
+a#tutorial:hover:not(.disabled) {
+    background-color: #f4a261;
+    color: #fff;
+    transform: scale(1.05);
+}
+a#tutorial.disabled {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+/* SLIDER ORDINI */
+#inactiveOrdersSlider {
+    overflow-x: auto;
+    display: flex;
+    gap: 15px;
+    padding: 10px 0;
+    scroll-behavior: smooth;
+}
+
+#inactiveOrdersSlider .card {
+    min-width: 250px;
+    flex: 0 0 auto;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+    div, form#userSignInForm {
+        padding: 20px;
+        margin: 20px;
+    }
+    h1, #platename {
+        font-size: 24px;
+    }
+    #category, #area {
+        font-size: 16px;
+    }
+}

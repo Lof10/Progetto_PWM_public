@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Complete your restaurant profile</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+        <link rel="stylesheet" href="FastFoodStyle.css">
+    </head>
+    <body>
+        <h1>FastFood</h1>
+            <h2>Complete your restaurant profile!</h2>
+            <form id="restaurantProfileForm">
+                <div class="mb-3">
+                <label for="nameInput" class="form-label">Restaurant name</label>
+                <input type="text" class="form-control" id="nameInput" name="name">
+                </div>
+                <div class="mb-3">
+                <label for="addressInput" class="form-label">Address</label>
+                <input type="text" class="form-control" id="addressInput" name="address">
+                </div>
+                <div class="mb-3">
+                <label for="phoneInput" class="form-label">Phone number</label>
+                <input type="text" class="form-control" id="phoneInput" name="phone">
+                </div>
+                <div class="mb-3">
+                <label for="pIvaInput" class="form-label">VAT number</label>
+                <input type="text" class="form-control" id="pIvaInput" name="pIva">
+                </div>
+
+                <h3>Insert plates into your menu!</h3>
+
+                <!--Barra di ricerca per nome-->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label for="mealNameSearch" class="form-label">Search by name:</label>
+                        <input type="text" class="form-control" id="mealNameSearch" placeholder="Type a plate name...">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="categoryFilter" class="form-label">Filter by category</label>
+                        <select id="categoryFilter" class="form-select">
+                            <option value="" selected>All categories</option>
+                            <!-- Inserire dinamicamente le categorie disponibili -->
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="tagFilter" class="form-label">Filter by tag</label>
+                        <select id="tagFilter" class="form-select">
+                            <option value="" selected>All tags</option>
+                            <!-- Inserire dinamicamente i tag disponibili -->
+                        </select>
+                    </div>
+                </div>
+                <div id="mealsContainer">
+                    <!-- Le card verranno inserite qui -->
+                </div>
+                <button type="submit" class="btn btn-primary">Create!</button>
+            </form>
+            <div class="alert alert-info mt-3" role="alert">
+                Want to go back to access page and continue later?
+                <a href="#" id="logoutLink" class="alert-link">Logout!</a>
+            </div>
+            </div>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
+        <script src="FastFoodScripts.js"></script>
+        <script>
+            //Funzione per il redirect pre homepage
+            document.addEventListener("DOMContentLoaded", async () => {
+                await mainRedirectPreHome();
+            });
+            
+            //Script per far funzionare il link per il logout
+            document.addEventListener("DOMContentLoaded", () => {
+                const logoutLink = document.getElementById("logoutLink");
+                if (logoutLink) {
+                    logoutLink.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    // Rimuovo i cookie di sessione
+                    
+                    //Rimuovo i cookie dell'utente
+                    deleteCookie();
+                    
+                    // Redirect alla pagina di accesso
+                    window.location.href = "/FastFoodAccessPage.html";
+                    });
+                }
+            });
+
+            //Parte per l'inserimento dei tag possibili e delle categorie possibili
+            document.addEventListener("DOMContentLoaded", insertTagsAndCategories);
+
+            async function insertTagsAndCategories(){
+                const totTags = await getAllTags();
+                const totCategories = await getAllCategories();
+                const tagContainer = document.getElementById("tagFilter");
+                const categoriesContainer = document.getElementById("categoryFilter");
+
+                //Inserimento delle opzioni
+                totCategories.forEach(category =>{
+                    const option = document.createElement("option");
+                    option.value = category;
+                    option.textContent = category;
+                    categoriesContainer.appendChild(option);
+                });
+
+                totTags.forEach(tag=>{
+                    const option = document.createElement("option");
+                    option.value = tag;
+                    option.textContent = tag;
+                    tagContainer.appendChild(option);
+                });
+            }
+
+            //Parte per l'inserimento dei piatti
+            async function insertMeals() {
+                const container = document.getElementById("mealsContainer");
+                container.innerHTML = "";
+
+                try{
+                    const meals = await fetchMeals();  // Fetch dei piatti
+
+                    if (!Array.isArray(meals)) {
+                        console.error("fetchMeals() non ha restituito un array:", meals);
+                        return;
+                    }
+
+                    meals.forEach(meal => {
+                    const card = document.createElement("div");
+                    card.className = "card-wrapper col-6 col-md-3 col-lg-2";
+                    
+                    card.setAttribute("data-id", meal._id);
+                    // Aggiungi categoria (data-category)
+                    card.setAttribute("data-category", meal.strCategory || ""); // usa "" se non c'è
+                    // Aggiungi tag (data-tags)
+                    card.setAttribute("data-tags", meal.strTags || ""); // usa "" se non c'è
+
+                    // Card con id salvato come proprietà data-id
+                    card.innerHTML = `
+                        <div class="card card-sm shadow-sm h-100" data-id="${meal._id}">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="FastFoodMeals.html?id=${meal._id}" class="text-decoration-none">
+                                    ${meal.strMeal}
+                                </a>
+                            </h5>
+
+                            <div class="mb-2">
+                            <label for="price-${meal._id}" class="form-label">Price (€)</label>
+                            <input type="number" step="0.01" min="0" class="form-control" 
+                                    id="price-${meal._id}" name="price-${meal._id}">
+                            </div>
+
+                            <div class="mb-2">
+                            <label for="time-${meal._id}" class="form-label">Preparation time (min)</label>
+                            <input type="number" min="0" class="form-control" 
+                                    id="time-${meal._id}" name="time-${meal._id}">
+                            </div>
+
+                            <div class="form-check">
+                            <input class="form-check-input" type="checkbox" 
+                                    id="select-${meal._id}" name="select-${meal._id}">
+                            <label class="form-check-label" for="select-${meal._id}">
+                                Include in your menu!
+                            </label>
+                            </div>
+                        </div>
+                        </div>
+                    `;
+
+                    container.appendChild(card);            
+                    });
+                }
+                catch(error){
+                    console.log("Errore nel recupero dei piatti:", error);
+                }
+            }
+            //Chiamata alla funzione per inserire i piatti
+            document.addEventListener("DOMContentLoaded", insertMeals);
+
+            //Parte per mostrare solo i piatti in base ai filtri possibili
+            document.addEventListener("DOMContentLoaded", () => {
+                const mealSearchInput = document.getElementById("mealNameSearch");
+                const container = document.getElementById("mealsContainer");
+
+                const categoryFilter = document.getElementById("categoryFilter");
+                const tagFilter = document.getElementById("tagFilter");
+
+                if (!mealSearchInput || !categoryFilter || !tagFilter || !container) return;
+
+                
+                function filterCards() {
+                    const query = mealSearchInput.value.toLowerCase();
+                    const cards = container.querySelectorAll(".card-wrapper");
+                    
+                    cards.forEach(card => {
+                        const title = card.querySelector(".card-title").textContent.toLowerCase();
+                        const category = card.dataset.category ? card.dataset.category.toLowerCase() : "";
+                        const tags = card.dataset.tags ? card.dataset.tags.toLowerCase() : "";
+
+                        const matchesName = title.includes(query);
+                        const matchesCategory = categoryFilter.value === "" || category === categoryFilter.value.toLowerCase();
+                        const matchesTags =
+                            tagFilter.value === "" || tags.split(",").map(t => t.trim()).includes(tagFilter.value.toLowerCase());
+
+                        card.style.display = matchesName && matchesCategory && matchesTags ? "block" : "none";
+                    });
+            };
+
+            // Event listeners per tutti i filtri
+            mealSearchInput.addEventListener("input", filterCards);
+            categoryFilter.addEventListener("change", filterCards);
+            tagFilter.addEventListener("change", filterCards);
+
+            });
+
+            //Parte per il form di creazione del ristorante
+            document.addEventListener("DOMContentLoaded", () => {
+            const form = document.getElementById("restaurantProfileForm");
+
+            if (!form) return;
+
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+
+                // Recupero campi base
+                const name = document.getElementById("nameInput").value.trim();
+                const address = document.getElementById("addressInput").value.trim();
+                const phone = document.getElementById("phoneInput").value.trim();
+                const p_iva = document.getElementById("pIvaInput").value.trim();
+
+                //Controlli sul numero di telefono (deve essere composto da 10 numeri) e sulla partita iva (11 cifre numeriche)
+                const phoneRegex = /^[0-9]{10}$/;
+                if (!phoneRegex.test(phone)) {
+                    alert("Il numero di telefono deve contenere esattamente 10 cifre numeriche.");
+                    return;
+                }
+
+                const pIvaRegex = /^[0-9]{11}$/;
+                if (!pIvaRegex.test(p_iva)) {
+                    alert("La Partita IVA deve contenere esattamente 11 cifre numeriche.");
+                    return;
+                }
+
+                // Recupero userId dal cookie
+                const userId = getUserId();
+
+                // Recupero i piatti selezionati
+                const menu = [];
+                const cards = document.querySelectorAll(".card-wrapper");
+                cards.forEach(card => {
+                    const checkbox = card.querySelector("input[type='checkbox']");
+                    if (checkbox && checkbox.checked) {
+                        const mealId = card.getAttribute("data-id");
+                        const price = parseFloat(card.querySelector(`#price-${mealId}`).value);
+                        const prepTime = parseInt(card.querySelector(`#time-${mealId}`).value);
+
+                        if (!isNaN(price) && !isNaN(prepTime)) {
+                            menu.push({
+                                meal: mealId,
+                                price,
+                                prepTime
+                            });
+                        }
+                    }
+                });
+
+                if (menu.length === 0) {
+                    alert("Seleziona almeno un piatto inserendo prezzo e tempo di preparazione!");
+                    return;
+                }
+
+                // Costruisco l'oggetto da inviare
+                const restaurantData = {
+                    name,
+                    address,
+                    phone,
+                    p_iva,
+                    menu,
+                    userId
+                };
+
+                try {
+                    const response = await fetch("/api/restaurants", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(restaurantData)
+                    });
+
+                    if (response.ok) {
+                        alert("Ristorante creato con successo!");
+                        window.location.href = "/FastFoodRestaurantHomePage.html";
+                    } else {
+                        const errText = await response.text();
+                        alert("Errore nella creazione del ristorante: " + errText);
+                    }
+                } catch (error) {
+                    console.error("Errore nella richiesta:", error);
+                    alert("Errore di rete durante la creazione del ristorante.");
+                }
+            });
+        });
+        </script>
+    </body>
+</html>

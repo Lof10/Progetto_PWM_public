@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Complete your client profile</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+        <link rel="stylesheet" href="FastFoodStyle.css">
+    </head>
+    <body>
+        <div>
+            <h1>FastFood</h1>
+            <h2>Complete your client profile!</h2>
+            <form id="clientProfileForm">
+                <div class="mb-3">
+                <label for="nameInput" class="form-label">First name</label>
+                <input type="text" class="form-control" id="nameInput" name="name">
+                </div>
+                <div class="mb-3">
+                <label for="surnameInput" class="form-label">Last name</label>
+                <input type="text" class="form-control" id="surnameInput" name="surname">
+                </div>
+                <select class="form-select" aria-label="Default select example" name="type" id="paymentMethod">
+                <option value="" selected disabled>Select your paymeny method</option>
+                <option value="credit_card">Credit card</option>
+                <option value="cash">Cash</option>
+                <option value="paypal">Paypal</option>
+            </select>
+                <button type="submit" class="btn btn-primary">Create!</button>
+            </form>
+            <div class="alert alert-info mt-3" role="alert">
+                Want to go back to access page and continue later?
+                <a href="#" id="logoutLink" class="alert-link">Logout!</a>
+            </div>
+            </div>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
+        <script src="FastFoodScripts.js"></script>
+        <script>
+            //Funzione per il redirect pre homepage
+            document.addEventListener("DOMContentLoaded", async () => {
+                await mainRedirectPreHome();
+            });
+            
+            //Script per il completamento del profilo cliente in post
+            document.getElementById('clientProfileForm').addEventListener('submit', async function(e) {
+                e.preventDefault(); // impedisce submit classico
+
+                tUserId = getUserId(); //ottiene l'id dell'utente loggato dai cookie
+
+                const clientData = {
+                    name: document.getElementById('nameInput').value,
+                    surname: document.getElementById('surnameInput').value,
+                    paymentMethod: document.getElementById('paymentMethod').value,
+                    userId: tUserId
+                };
+
+                try {
+                    const response = await fetch('/api/clients/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(clientData)
+                    });
+
+                    if (response.ok) {
+                        alert('Client profile created successfully!');
+                        window.location.href = '/FastFoodClientHome.html'; // reindirizza alla home page
+                    } else {
+                        const errorData = await response.json();
+                        alert('Error: ' + errorData.message);
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('An error occurred while creating the client profile.');
+                }
+            });
+
+            document.addEventListener("DOMContentLoaded", () => {
+                const logoutLink = document.getElementById("logoutLink");
+                if (logoutLink) {
+                    logoutLink.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    // Rimuovo i cookie di sessione
+                    
+                    //Rimuovo i cookie dell'utente
+                    deleteCookie();
+                    
+                    // Redirect alla pagina di accesso
+                    window.location.href = "/FastFoodAccessPage.html";
+                    });
+                }
+            });
+        </script>
+    </body>
+</html>

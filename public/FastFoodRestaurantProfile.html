@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Restaurant profile</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+        <link rel="stylesheet" href="FastFoodStyle.css">
+    </head>
+    <body>
+                    <div class=" homepage-container container"> 
+            <header class="homepage-header d-flex flex-wrap justify-content-center py-3 mb-4 border-bottom">
+                <a href="/" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto link-body-emphasis text-decoration-none">
+                    <svg class="bi me-2" width="40" height="32" aria-hidden="true">
+                        <use xlink:href="#bootstrap"></use>
+                    </svg>
+                    <span class="fs-4">Fast Food</span>
+                </a>
+                <ul class="nav nav-pills" id="navbar">
+                    <li class="nav-item" id="edit_profile">
+                        <a href="#" id="editToggle" class="nav-link">Edit</a>
+                    </li>
+                    <li class="nav-item" id="homepage">
+                        <a href="FastFoodRestaurantHomePage.html" class="nav-link">Homepage</a>
+                    </li>
+                </ul>
+            </header>
+        </div>
+        <div class="info_container">
+            <!--Parte per le informazioni dell'utente e del ristorante-->
+            <h1>User info</h1>
+            <h2 id="u_name">Username:</h2>
+            <h2 id="u_email">Email:</h2>
+            <h2 id="u_password">Password: ********</h2>
+
+            <h1>Restaurant info</h1>
+            <h2 id="r_name">Name:</h2>
+            <h2 id="r_address">Address:</h2>
+            <h2 id="r_phone">Phone:</h2>
+            <h2 id="r_piva">VAT number:</h2>
+            <h3>Menu</h3>
+            <div id="r_menu" class="row g-3"></div>
+        </div>
+        <div id="edit_container">
+            <!--Parte contenente i form per la modifica delle informazioni dell'utente e del cliente-->
+            <form id="u_editForm" class="mb-4">
+                <h3>Edit User Info</h3>
+                <div class="mb-2">
+                    <label for="editUsername" class="form-label">New username:</label>
+                    <input type="text" id="editUsername" class="form-control">
+                </div>
+                <div class="mb-2">
+                    <label for="editEmail" class="form-label">New email:</label>
+                    <input type="email" id="editEmail" class="form-control">
+                </div>
+                <div class="mb-2">
+                    <label for="editPassword" class="form-label">New password:</label>
+                    <input type="password" id="editPassword" class="form-control" placeholder="Leave blank to keep current">
+                </div>
+                <div class="mb-2">
+                    <label for="editUserType" class="form-label">User type:</label>
+                    <select id="editUserType" class="form-select">
+                        <option value="client">Client</option>
+                        <option value="restaurant">Restaurant</option>
+                    </select>
+                    <small class="text-danger">⚠ Changing the user type will delete all associated client/restaurant records and orders!</small>
+                </div>
+                <button type="submit" class="btn btn-primary">Update User!</button>
+            </form>
+            <form id="u_delete">
+                <!--Parte per l'eliminazione del profilo utente-->
+                <h3>Delete User</h3>
+                <p class="text-danger">⚠ Deleting the user will remove all associated client/restaurant records and orders permanently!</p>
+                <button type="button" id="deleteUserBtn" class="btn btn-danger">Delete User</button>
+            </form>
+            <form id="r_editForm">
+                <h3>Edit Restaurant Info</h3>
+                <div class="mb-2">
+                    <label for="editRestaurantName" class="form-label">Name:</label>
+                    <input type="text" id="editRestaurantName" class="form-control">
+                </div>
+                <div class="mb-2">
+                    <label for="editRestaurantAddress" class="form-label">Address:</label>
+                    <input type="text" id="editRestaurantAddress" class="form-control">
+                </div>
+                <div class="mb-2">
+                    <label for="editRestaurantPhone" class="form-label">Phone:</label>
+                    <input type="text" id="editRestaurantPhone" class="form-control">
+                </div>
+                <div class="mb-2">
+                    <label for="editRestaurantPiva" class="form-label">VAT number:</label>
+                    <input type="text" id="editRestaurantPiva" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-primary">Update Restaurant!</button>
+                <div id="menu_edit_container" class="mt-4">
+                <h3>Edit Menu</h3>
+                <div id="menu_cards" class="row g-3"></div>
+                <h3>Add plates:</h3>
+                <!--Aggiunta di piatti non presenti, contenuti in uno slider, anche in questo caso con i filtri-->
+                <!-- Barra di ricerca e filtri -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label for="mealNameSearch" class="form-label">Search by name:</label>
+                        <input type="text" class="form-control" id="mealNameSearch" placeholder="Type a plate name...">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="categoryFilter" class="form-label">Filter by category</label>
+                        <select id="categoryFilter" class="form-select">
+                            <option value="" selected>All categories</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="tagFilter" class="form-label">Filter by tag</label>
+                        <select id="tagFilter" class="form-select">
+                            <option value="" selected>All tags</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="mealsContainer" class="row g-3">
+                    <!-- Le card dei piatti disponibili verranno inserite qui -->
+                </div>
+            </div>
+            </form>
+            <form id="r_delete">
+                <!--Parte per l'eliminazione del profilo ristorante-->
+                <h3>Delete Restaurant</h3>
+                <p class="text-danger">⚠ Deleting the restaurant will remove all associated orders permanently!</p>
+                <button type="button" id="deleteRestaurantBtn" class="btn btn-danger">Delete Client</button>
+            </form>
+        </div>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
+        <script src="FastFoodScripts.js"></script>
+        <script>
+            //Funzione per il redirect post homepage per i ristoranti
+            document.addEventListener("DOMContentLoaded", async () => {
+                await mainRedirectPostHomeRestaurant();
+            });
+            
+            //Parte per il toggle della parte di modifica del profilo utente/ristorante
+            document.addEventListener("DOMContentLoaded", ()=>{
+                const editToggle = document.getElementById("editToggle");
+                const editDiv = document.getElementById("edit_container");
+
+                editDiv.style.display = "none";
+
+                editToggle.addEventListener("click", (e)=>{
+                    e.preventDefault();//Impedisce il salto in alto della pagina, redirect #
+                    if(editDiv.style.display === "none"){
+                        editDiv.style.display = "block";
+                        editToggle.classList.add("active");//Evidenzio il nav item
+                    } else{
+                        editDiv.style.display = "none";
+                        editToggle.classList.remove("active");
+                    }
+                });
+            });
+            
+            //Parte per il recupero dell'id del ristorante e dell'utente, salvando entrambi
+            //in variabili globali per poi chiamare la funzione per l'inserimento dati
+            let userId;
+            let restaurantId;
+            let restaurant;
+            document.addEventListener("DOMContentLoaded", async () => {
+                userId = getUserId();
+                restaurantId = await getRestaurantId();
+                //Recupero dati ristorante spostato in modo da avere un risultato visibile globalmente
+                const resRes = await fetch(`/api/restaurants/${restaurantId}`);
+                if (!resRes.ok) throw new Error("Errore recuperando ristorante");
+                restaurant = await resRes.json();
+                loadAllInfo();
+            });
+
+            //Parte per l'inserimento delle informazioni
+            async function loadUserRestaurantInfo(){
+                try {
+                    //Recupero dati utente
+                    const userRes = await fetch(`/api/users/${userId}`);
+                    if (!userRes.ok) throw new Error("Errore recuperando utente");
+                    const user = await userRes.json();
+                    document.getElementById("u_name").textContent = "Username: " + (user.name ?? "N/A");
+                    
+                    //Parte per precompilare il select
+                    document.getElementById("u_name").dataset.type = user.type;
+                    document.getElementById("editUserType").value = user.type; 
+                    
+                    document.getElementById("u_email").textContent = "Email: " + (user.email ?? "N/A");
+
+                    document.getElementById("r_name").textContent = "Name: " + (restaurant.name ?? "N/A");
+                    document.getElementById("r_address").textContent = "Address: " + (restaurant.address ?? "N/A");
+                    document.getElementById("r_phone").textContent = "Phone: " + (restaurant.phone ?? "N/A");
+                    document.getElementById("r_piva").textContent = "VAT number: " + (restaurant.p_iva ?? "N/A");
+                    const menuDiv = document.getElementById("r_menu");
+                    menuDiv.innerHTML = ""; 
+                    if (restaurant.menu && restaurant.menu.length > 0) {
+                        restaurant.menu.forEach(item => {
+                            const col = document.createElement("div");
+                            col.className = "col-md-4";
+
+                            col.innerHTML = `
+                                <div class="card shadow-sm h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <a href="FastFoodMeal.html?id=${item.meal._id}" class="text-decoration-none">
+                                                ${item.meal?.name ?? "Unnamed meal"}
+                                            </a>
+                                        </h5>
+                                        <p class="card-text">Price: ${item.price.toFixed(2)} €</p>
+                                        <p class="card-text">Prep time: ${item.prepTime} min</p>
+                                    </div>
+                                </div>
+                            `;
+                            menuDiv.appendChild(col);
+                        });
+                    } else {
+                        menuDiv.innerHTML = `<p class="text-muted">No meals available in the menu.</p>`;
+                    }
+
+                } catch (err) {
+                    console.error("Errore caricamento info:", err);
+                    alert("Could not load user/restaurant info");
+                }
+            };
+
+            //Parte per i vari form di modifica ed eliminazione dei profili utente/cliente
+             //Form di modifica dell'utente
+            document.getElementById("u_editForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const updatedUser = {};
+            const name = document.getElementById("editUsername").value.trim();
+            if(name) updatedUser.name = name;
+
+            const email = document.getElementById("editEmail").value.trim();
+            if(email) updatedUser.email = email;
+
+            const type = document.getElementById("editUserType").value;
+            if(type) updatedUser.type = type;
+
+            const newPassword = document.getElementById("editPassword").value.trim();
+            if (newPassword) {
+                if (newPassword.length < 8) {
+                    alert("Password must be at least 8 characters long.");
+                    return;
+                }
+                updatedUser.password = newPassword;
+            }
+
+            // Avviso se il tipo viene cambiato
+            const currentType = document.getElementById("u_name").dataset.type; // salviamo il tipo corrente nel caricamento
+            if(currentType && currentType !== updatedUser.type){
+                const confirmChange = confirm(
+                    "Changing the user type will delete all associated client/restaurant records and orders. Proceed?"
+                );
+                if(!confirmChange) return;
+            }
+
+            try {
+                const res = await fetch(`/api/users/${userId}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(updatedUser)
+                });
+                if(!res.ok) throw new Error("Errore aggiornando utente");
+                alert("User updated successfully");
+                await loadUserClientInfo();
+                document.getElementById("editPassword").value = ""; // svuota il campo
+            } catch(err) {
+                console.error(err);
+                alert("Failed to update user");
+            }
+        });
+
+            //Form di eliminazione dell'utente
+            document.getElementById("deleteUserBtn").addEventListener("click", async () => {
+                const confirmDelete = confirm(
+                    "Are you sure you want to delete your user profile? All associated client/restaurant records and orders will be deleted!"
+                );
+                if (!confirmDelete) return;
+
+                try {
+                    const res = await fetch(`/api/users/${userId}`, {
+                        method: "DELETE"
+                    });
+                    if (!res.ok) throw new Error("Failed to delete user");
+
+                    alert("User deleted successfully. Redirecting to homepage.");
+                    window.location.href = "/"; // reindirizza alla homepage dopo eliminazione
+                } catch (err) {
+                    console.error(err);
+                    alert("Failed to delete user");
+                }
+            });
+
+            //Form di modifica del ristorante
+            //Prima carichiamo le card che fanno da form per i piatti presenti da modificare
+            function loadMenuEditCards(){
+                const menu = restaurant.menu;
+                const menuCardsDiv = document.getElementById("menu_cards");
+                menuCardsDiv.innerHTML = "";
+
+                if (menu.length > 0) {
+                    menu.forEach(item => {
+                        const col = document.createElement("div");
+                        col.className = "col-md-6";
+
+                        col.innerHTML = `
+                            <div class="card shadow-sm h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">
+                                        <a href="FastFoodMeal.html?id=${item.meal._id}" class="text-decoration-none">
+                                            ${item.meal?.name ?? "Unnamed meal"}
+                                        </a>
+                                    </h5>
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input delete-toggle" type="checkbox" 
+                                            id="delete-${item.meal._id}" 
+                                            data-mealid="${item.meal._id}">
+                                        <label class="form-check-label text-danger" for="delete-${item.meal._id}">
+                                            Mark for removal
+                                        </label>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label">Price (€)</label>
+                                        <input type="number" class="form-control edit-price" 
+                                            data-mealid="${item.meal._id}" 
+                                            value="${item.price}" step="0.01" min="0">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label">Prep Time (min)</label>
+                                        <input type="number" class="form-control edit-time" 
+                                            data-mealid="${item.meal._id}" 
+                                            value="${item.prepTime}" min="1">
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+
+                        menuCardsDiv.appendChild(col);
+                    });
+                } else {
+                    menuCardsDiv.innerHTML = `<p class="text-muted">No meals in the menu.</p>`;
+                }
+            }
+
+            //Carichiamo categorie e tag
+            async function insertTagsAndCategories(){
+                const totTags = await getAllTags();
+                const totCategories = await getAllCategories();
+                const tagContainer = document.getElementById("tagFilter");
+                const categoriesContainer = document.getElementById("categoryFilter");
+
+                totCategories.forEach(category =>{
+                    const option = document.createElement("option");
+                    option.value = category;
+                    option.textContent = category;
+                    categoriesContainer.appendChild(option);
+                });
+
+                totTags.forEach(tag=>{
+                    const option = document.createElement("option");
+                    option.value = tag;
+                    option.textContent = tag;
+                    tagContainer.appendChild(option);
+                });
+            }
+
+            //Inserisco i piatti non presenti nel menù nel form
+            async function insertNotMenuMeals() {
+                const container = document.getElementById("mealsContainer");
+                container.innerHTML = "";
+
+                try{
+                    const meals = await fetchMeals();
+
+                    if (!Array.isArray(meals)) {
+                        console.error("fetchMeals() non ha restituito un array:", meals);
+                        return;
+                    }
+                    // Prendo gli id dei piatti già presenti nel menu
+                    const existingMealIds = new Set(restaurant.menu.map(item => item.meal._id.toString()));
+
+                    // Filtro i piatti: solo quelli non presenti nel menu
+                    const availableMeals = meals.filter(meal => !existingMealIds.has(meal._id.toString()));
+
+                    availableMeals.forEach(meal => {
+                        const card = document.createElement("div");
+                        card.className = "card-wrapper col-6 col-md-3 col-lg-2";
+                        card.setAttribute("data-id", meal._id);
+                        card.setAttribute("data-category", meal.strCategory || "");
+                        card.setAttribute("data-tags", meal.strTags || "");
+
+                        card.innerHTML = `
+                            <div class="card card-sm shadow-sm h-100" data-id="${meal._id}">
+                                <div class="card-body">
+                                    <h5 class="card-title">
+                                        <a href="FastFoodMeals.html?id=${meal._id}" class="text-decoration-none">
+                                            ${meal.strMeal}
+                                        </a>
+                                    </h5>
+                                    <div class="mb-2">
+                                        <label for="price-${meal._id}" class="form-label">Price (€)</label>
+                                        <input type="number" step="0.01" min="0" class="form-control"
+                                            id="price-${meal._id}" name="price-${meal._id}">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label for="time-${meal._id}" class="form-label">Preparation time (min)</label>
+                                        <input type="number" min="0" class="form-control"
+                                            id="time-${meal._id}" name="time-${meal._id}">
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox"
+                                            id="select-${meal._id}" name="select-${meal._id}">
+                                        <label class="form-check-label" for="select-${meal._id}">
+                                            Include in your menu!
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        container.appendChild(card);
+                    });
+                }
+                catch(error){
+                    console.log("Errore nel recupero dei piatti:", error);
+                }
+            }
+
+            //Inserisco degli event listener per far funzionare i filtri per la ricerca dei piatti non presenti nel menù
+            document.addEventListener("DOMContentLoaded", () => {
+                const mealSearchInput = document.getElementById("mealNameSearch");
+                const categoryFilter = document.getElementById("categoryFilter");
+                const tagFilter = document.getElementById("tagFilter");
+                const container = document.getElementById("mealsContainer");
+
+                function filterCards() {
+                    const query = mealSearchInput.value.toLowerCase();
+                    const cards = container.querySelectorAll(".card-wrapper");
+
+                    cards.forEach(card => {
+                        const title = card.querySelector(".card-title").textContent.toLowerCase();
+                        const category = card.dataset.category ? card.dataset.category.toLowerCase() : "";
+                        const tags = card.dataset.tags ? card.dataset.tags.toLowerCase() : "";
+
+                        const matchesName = title.includes(query);
+                        const matchesCategory = categoryFilter.value === "" || category === categoryFilter.value.toLowerCase();
+                        const matchesTags =
+                            tagFilter.value === "" || tags.split(",").map(t => t.trim()).includes(tagFilter.value.toLowerCase());
+
+                        card.style.display = matchesName && matchesCategory && matchesTags ? "block" : "none";
+                    });
+                }
+
+                mealSearchInput.addEventListener("input", filterCards);
+                categoryFilter.addEventListener("change", filterCards);
+                tagFilter.addEventListener("change", filterCards);
+            });
+
+            //Poi aggiungiamo un event listener per la modifica del ristorante
+            document.getElementById("r_editForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const updatedRestaurant = {};
+                const name = document.getElementById("editRestaurantName").value.trim();
+                if (name) updatedRestaurant.name = name;
+                const address = document.getElementById("editRestaurantAddress").value.trim();
+                if (address) updatedRestaurant.address = address;
+                const phone = document.getElementById("editRestaurantPhone").value.trim();
+                if (phone) updatedRestaurant.phone = phone;
+                const piva = document.getElementById("editRestaurantPiva").value.trim();
+                if (piva) updatedRestaurant.p_iva = piva;
+                // Menu aggiornato
+                const updatedMenu = restaurant.menu.map(item => {
+                    const priceInput = document.querySelector(`.edit-price[data-mealid="${item.meal._id}"]`);
+                    const timeInput = document.querySelector(`.edit-time[data-mealid="${item.meal._id}"]`);
+                    const deleteToggle = document.querySelector(`.delete-toggle[data-mealid="${item.meal._id}"]`);
+                    if (deleteToggle && deleteToggle.checked) {
+                        return null; //ritorno null se il toggle per l'eliminazione è attivo
+                    }
+                    return {
+                        meal: item.meal._id,
+                        price: priceInput ? parseFloat(priceInput.value) || item.price : item.price,
+                        prepTime: timeInput ? parseInt(timeInput.value) || item.prepTime : item.prepTime
+                    };
+                }).filter(item => item !== null); // rimuove i null (piatti eliminati)
+                // Aggiunta dei nuovi piatti selezionati tramite insertNotMenuMeals()
+                const newMealCards = document.querySelectorAll("#mealsContainer .card-wrapper");
+                newMealCards.forEach(card => {
+                    const checkbox = card.querySelector(`input[type="checkbox"]`);
+                    if (checkbox && checkbox.checked) {
+                        const mealId = card.dataset.id;
+                        const price = parseFloat(card.querySelector(`#price-${mealId}`).value) || 0;
+                        const prepTime = parseInt(card.querySelector(`#time-${mealId}`).value) || 0;
+                        if (!price || price <= 0) {
+                            alert(`Please enter a valid price for ${card.querySelector(".card-title").textContent}`);
+                            return;
+                        }
+                        if (!prepTime || prepTime <= 0) {
+                            alert(`Please enter a valid preparation time for ${card.querySelector(".card-title").textContent}`);
+                            return;
+                        }
+                        updatedMenu.push({
+                            meal: mealId,
+                            price: price,
+                            prepTime: prepTime
+                        });
+                    }
+                });
+                updatedRestaurant.menu = updatedMenu;
+                try {
+                    const res = await fetch(`/api/restaurants/${restaurantId}`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(updatedRestaurant)
+                    });
+                    if (!res.ok) throw new Error("Failed to update restaurant");
+
+                    alert("Restaurant updated successfully!");
+                    const resRes = await fetch(`/api/restaurants/${restaurantId}`);
+                    restaurant = await resRes.json();
+                    loadAllInfo(); // ricarica dati aggiornati
+                } catch (err) {
+                    console.error(err);
+                    alert("Failed to update restaurant.");
+                }
+            });
+
+            //Form di eliminazione del ristorante
+            document.getElementById("deleteRestaurantBtn").addEventListener("click", async () => {
+                const confirmDelete = confirm(
+                    "Are you sure you want to delete your restaurant profile? All associated orders will be deleted!"
+                );
+                if (!confirmDelete) return;
+
+                try {
+                    const res = await fetch(`/api/restaurants/${restaurantId}`, {
+                        method: "DELETE"
+                    });
+                    if (!res.ok) throw new Error("Failed to delete restaurant");
+
+                    alert("Restaurant deleted successfully. Redirecting to access page.");
+                    window.location.href = "/"; // reindirizza alla homepage (accesso) dopo eliminazione
+                } catch (err) {
+                    console.error(err);
+                    alert("Failed to delete restaurant");
+                }
+            });
+
+            //Funzione totale per il caricamento di tutte le informazioni, da richiamare ad ogni modifica
+            async function loadAllInfo(){
+                await loadUserRestaurantInfo();
+                loadMenuEditCards();
+                await insertTagsAndCategories();
+                await insertNotMenuMeals();
+            }
+        </script>
+    </body>
+</html>

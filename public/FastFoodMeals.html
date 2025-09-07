@@ -1,0 +1,111 @@
+  <!doctype html>
+  <html lang="en">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>FastFood Meals</title>
+      <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+      <link rel="stylesheet" href="FastFoodStyle.css">
+  </head>
+    <body>
+      <div>
+        <h3 id="platename">Plate name</h3>
+        <div id="thumbnailcontainer" >
+          <img id="plateimg" src="" class="card-img-top" alt="Photo of the plate">
+        </div>
+        <h5 id="category">Category: </h1>
+        <h5 id="area">Origin area: </h1>
+        <h5>Tags</h5>
+        <div class="row">
+          <button id="tagbtn" type="button" class="btn btn-primary col-2 d-none" disabled>Bottone</button>
+        </div>
+        <div>
+          <h6>Ingredients:</h6>
+          <ul id="ingredientList">
+
+          </ul>
+        </div>
+        <h6>Making instructions:</h6>
+        <p id="makingInstructions">
+          . . .
+        </p>
+        <a id="tutorial" href="#">Tutorial!</a>
+      </div>
+      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
+      <script src="FastFoodScripts.js"></script>
+      <script>
+        //Parte per il recupero dell'id dall'url
+        const urlParams = new URLSearchParams(window.location.search);
+        const mealId = urlParams.get('id');
+
+        //Parte per la fetch del piatto
+        addEventListener("DOMContentLoaded", loadPlate());
+
+        async function loadPlate(){
+          try {
+            const piatto = await fetchMealById(mealId);
+
+            if (!piatto) {
+              throw new Error("Meal not found");
+            }
+
+            insertMealsData1(piatto);
+          } catch (error) {
+              console.error("Error while fetching meal:", error);
+              alert("Error while fetching meal data!");
+              window.history.back();
+          }
+        }
+
+        
+        function insertMealsData1(piatto){
+          //Aggiorno il titolo
+          document.title =  (piatto.strMeal ?? "Unknown meal");
+
+          title = document.getElementById("platename");
+          title.innerHTML = piatto.strMeal ?? "Unknown meal";
+          image = document.getElementById("plateimg");
+          image.src = piatto.strMealThumb ?? "placeholder.png";
+          image.alt = piatto.strMeal ?? "No image available";
+          category = document.getElementById("category");
+          category.innerHTML = "Category: "+(piatto.strCategory ?? "N/A");
+          area = document.getElementById("area");
+          area.innerHTML = "Origin area: "+(piatto.strArea ?? "N/A");
+          making = document.getElementById("makingInstructions");
+          making.innerHTML = piatto.strInstructions ?? "No instructions available.";
+          
+          btn = document.getElementById("tagbtn");
+          if (piatto.strTags && piatto.strTags.trim() !== "") {
+            const tags = piatto.strTags.split(",");
+            tags.forEach(tag => {
+              const clone = btn.cloneNode(true);
+              clone.innerHTML = tag.trim();
+              clone.classList.remove('d-none');
+              btn.before(clone);
+            });
+          }
+
+          const tut = document.getElementById("tutorial");
+            if (piatto.strYoutube && piatto.strYoutube.trim() !== "") {
+              tut.href = piatto.strYoutube;
+              tut.classList.remove("disabled");
+            } else {
+              tut.href = "#";
+              tut.classList.add("disabled");
+            }
+
+          const list = document.getElementById("ingredientList");
+            list.innerHTML = ""; // reset
+            if (piatto.ingredients && piatto.ingredients.length > 0) {
+              for (let j = 0; j < piatto.ingredients.length; j++) {
+                if (piatto.ingredients[j] && piatto.measures[j]) {
+                  list.innerHTML += `<li>${piatto.ingredients[j]} - ${piatto.measures[j]}</li>`;
+                }
+              }
+            } else {
+              list.innerHTML = "<li>No ingredients available.</li>";
+            }
+        }
+    </script>
+    </body>
+  </html>
