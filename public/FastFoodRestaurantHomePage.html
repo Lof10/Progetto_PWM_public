@@ -8,7 +8,7 @@
         <link rel="stylesheet" href="FastFoodStyle.css">
     </head>
     <body>
-        <div class=" homepage-container container"> 
+        <div class=" homepage-container"> 
             <header class="homepage-header d-flex flex-wrap justify-content-center py-3 mb-4 border-bottom">
                 <a href="/" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto link-body-emphasis text-decoration-none">
                     <svg class="bi me-2" width="40" height="32" aria-hidden="true">
@@ -29,7 +29,7 @@
                 </ul>
             </header>
         </div>
-        <div class="container">
+        <div class="main-container">
             
             <h1>Welcome to FastFood</h1>
             <h3>Your solution to handle restaurant orders!</h3>
@@ -142,13 +142,15 @@
                 card.className = isInactive ? "card p-2" : "card col-3 p-2";
 
                 const orderDate = new Date(order.createdAt).toLocaleString();
+                const updatedDate = order.updatedAt ? new Date(order.updatedAt).toLocaleString() : "Never updated";
+
                 const clientName = order.customerId?.name ?? "Unknown client";
 
                 // Lista dei piatti ordinati
                 let itemsList = "<ul>";
                 if (order.items && order.items.length > 0) {
                     order.items.forEach(item => {
-                        const mealName = item.meal?.name ?? "Unknown meal";
+                        const mealName = item.meal?.strMeal ?? "Unknown meal";
                         itemsList += `<li>${item.quantity} × ${mealName} (${item.price.toFixed(2)} €)</li>`;
                     });
                 } else {
@@ -156,67 +158,129 @@
                 }
                 itemsList += "</ul>";
 
-                card.innerHTML = `
+                let content = `
                     <div class="card-body">
                         <h5 class="card-title">Order #${order._id.slice(-6)}</h5>
                         <p class="card-text">
                             <strong>Creation date:</strong> ${orderDate}<br>
+                            <strong>Last update:</strong> ${updatedDate}<br>
                             <strong>Wait time:</strong> ${order.waitTime} min<br>
                             <strong>Client name:</strong> ${clientName}<br>
-                            <strong>Total:</strong> ${order.totalPrice?.toFixed(2) +" €"?? "0.00 €"} €<br>
+                            <strong>Total:</strong> ${order.totalPrice?.toFixed(2) +" €"?? "0.00 €"}<br>
                             <strong>Items:</strong> ${itemsList}
                         </p>
+                `;
+
+                if (isInactive) {
+                    // Mostra solo lo status fisso
+                    content += `<p><strong>Status:</strong> ${order.status}</p>`;
+                    if (order.status === "cancelled") {
+                        // Aggiunge bottone per la recover di un ordine cancellato
+                        content += `
+                            <button class="btn btn-warning btn-sm recover-btn" data-id="${order._id}">
+                                Recover order
+                            </button>
+                        `;
+                    }
+                } else {
+                    // Stati consentiti sequenziali senza delivered
+                    let options = `<option value="${order.status}" selected disabled>${order.status.charAt(0).toUpperCase() + order.status.slice(1)}</option>`;
+                    const nextStatesMap = {
+                        "pending": ["preparing", "ready", "cancelled"],
+                        "preparing": ["ready", "cancelled"],
+                        "ready": ["cancelled"]
+                    };
+                    const nextStates = nextStatesMap[order.status] || [];
+                    nextStates.forEach(state => {
+                        options += `<option value="${state}">${state.charAt(0).toUpperCase() + state.slice(1)}</option>`;
+                    });
+                    content += `
                         <label class="form-label"><strong>Status:</strong></label>
                         <select class="form-select form-select-sm order-status-select" data-id="${order._id}">
-                            <option value="pending" ${order.status === "pending" ? "selected" : ""}>Pending</option>
-                            <option value="preparing" ${order.status === "preparing" ? "selected" : ""}>Preparing</option>
-                            <option value="ready" ${order.status === "ready" ? "selected" : ""}>Ready</option>
-                            <option value="delivered" ${order.status === "delivered" ? "selected" : ""}>Delivered</option>
-                            <option value="cancelled" ${order.status === "cancelled" ? "selected" : ""}>Cancelled</option>
+                            ${options}
                         </select>
+                    `;
+                }
+                content += `
                         <a href="FastFoodOrders.html?id=${order._id}" class="btn btn-primary btn-sm mt-2">View details</a>
                     </div>
                 `;
+                card.innerHTML = content;
                 return card;
             }
 
-            //Parte che gestisce ogni modifica agli ordini inattivi e attivi (tramite listener del cambiamento dello stato degli ordini)
-            function addOrderStatusListeners() {
-            document.querySelectorAll(".order-status-select").forEach(select => {
-                select.addEventListener("change", async (e) => {
+            //Parte che gestisce ogni modifica agli ordini attivi
+            async function addOrderStatusListeners() {
+                document.querySelectorAll(".order-status-select").forEach(select => {
+                    select.addEventListener("change", async (e) => {
+                        const orderId = e.target.dataset.id;
+                        const newStatus = e.target.value;
+                        const card = e.target.closest(".card");
+                        try {
+                            const response = await fetch(`/api/orders/${orderId}/status`, {
+                                method: "PATCH",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ status: newStatus })
+                            });
+                            if (!response.ok) {
+                                const errorData = await response.json();
+                                throw new Error(errorData.message || "Failed to update order status");
+                            }
+                            const updatedOrder = await response.json();
+                            alert(`Order #${orderId.slice(-6)} status updated to "${newStatus}"`);
+                            const isInactive = ["delivered", "cancelled"].includes(newStatus);
+                            const newCard = createOrderCard(updatedOrder, isInactive);
+                            card.replaceWith(newCard);
+                            if (isInactive) {
+                                document.getElementById("inactiveOrdersSlider").prepend(newCard);
+                            } else {
+                                document.getElementById("activeOrdersContainer").prepend(newCard);
+                            }
+                            if (!isInactive) {
+                                addOrderStatusListeners();
+                            }
+                        } catch (err) {
+                            console.error("Error updating status:", err);
+                            alert("Could not update order status: " + err.message);
+                            e.target.value = e.target.dataset.previousValue;
+                        }
+                    });
+                    select.dataset.previousValue = select.value;
+                });
+            }
+
+            //Parte per il cambio di stato di un ordine in caso di recover
+            document.addEventListener("click", async (e) => {
+                if (e.target.classList.contains("recover-btn")) {
                     const orderId = e.target.dataset.id;
-                    const newStatus = e.target.value;
                     const card = e.target.closest(".card");
 
                     try {
-                        const response = await fetch(`/api/orders/${orderId}`, {
-                            method: "PUT",
+                        const response = await fetch(`/api/orders/${orderId}/status`, {
+                            method: "PATCH",
                             headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ status: newStatus })
+                            body: JSON.stringify({ status: "pending" })
                         });
 
-                        if (!response.ok) throw new Error("Failed to update order status");
-
-                        alert(`Order #${orderId.slice} status updated to "${newStatus}"`);
-
-                        // Sposta la card nel contenitore corretto se l'ordine cambia da attivo->inattivo o viceversa
-                        if (["delivered", "cancelled"].includes(newStatus)) {
-                            // L'ordine diventa inattivo, lo inserisco nello slider
-                            const slider = document.getElementById("inactiveOrdersSlider");
-                            slider.prepend(card);
-                        } else {
-                            // L'ordine diventa attivo, lo inserisco nel container
-                            const activeContainer = document.getElementById("activeOrdersContainer");
-                            activeContainer.prepend(card);
+                        if (!response.ok) {
+                            const errorData = await response.json();
+                            throw new Error(errorData.message || "Failed to recover order");
                         }
-                    } catch (err) {
-                        console.error("Error updating status:", err);
-                        alert("Could not update order status.");
-                    }
-                });
-            });
-        }
 
+                        alert(`Order #${orderId.slice(-6)} recovered to "pending"`);
+
+                        // Sposta la card negli ordini attivi
+                        document.getElementById("activeOrdersContainer").prepend(card);
+                        const updatedOrder = await response.json();
+                        const newCard = createOrderCard(updatedOrder, false);
+                        card.replaceWith(newCard);
+                        addOrderStatusListeners();
+                    } catch (err) {
+                        console.error("Error recovering order:", err);
+                        alert("Could not recover order: " + err.message);
+                    }
+                }
+            });
         </script>
     </body>
 </html>

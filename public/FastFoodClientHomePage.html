@@ -8,7 +8,7 @@
         <link rel="stylesheet" href="FastFoodStyle.css">
     </head>
     <body>
-        <div class=" homepage-container container"> 
+    <div class=" homepage-container container"> 
         <header class="homepage-header d-flex flex-wrap justify-content-center py-3 mb-4 border-bottom">
             <a href="/" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto link-body-emphasis text-decoration-none">
                 <svg class="bi me-2" width="40" height="32" aria-hidden="true">
@@ -29,16 +29,16 @@
             </ul>
         </header>
     </div>
-    <div class="container">
+    <div class="main-container">
         
         <h1>Welcome to FastFood</h1>
         <h3>Your one-stop solution for delicious meals!</h3>
         
         <div id="past_orders">
             <p>Previous orders:</p>
-            <div id="ordersSlider" class="d-flex flex-row overflow-auto gap-3 pb-2">
-                <!--Inserisci qui delle piccole card per gli ordini passati con i link alla pagina FastFoodOrders.html?id=****-->
-            </div>
+            <div id="activeOrdersSlider" class="d-flex flex-row overflow-auto gap-3 pb-2"></div>
+            <p class="mt-3">Inactive orders:</p>
+            <div id="inactiveOrdersSlider" class="d-flex flex-row overflow-auto gap-3 pb-2"></div>
         </div>
 
         <h2>Choose a restaurant:</h2>
@@ -103,32 +103,79 @@
 
             //Funzione per l'inserimento degli ordini nello slider
             document.addEventListener("DOMContentLoaded", async () => {
-                const ordersContainer = document.getElementById("ordersSlider");
+                const activeOrdersContainer = document.getElementById("activeOrdersSlider");
+                const inactiveOrdersContainer = document.getElementById("inactiveOrdersSlider");
+                const orderContainer =document.getElementById("past_orders");
                 try {
-                    const orders = await getClientOrders(); // usa la tua funzione già pronta
+                    const orders = await getClientOrders(); // tua funzione già pronta
                     if (!orders || orders.length === 0) {
-                        ordersContainer.innerHTML = "<p>You haven't done a single order yet!</p>";
+                        orderContainer.innerHTML = "<p>You haven't done a single order yet!</p>";
                         return;
                     }
+
                     orders.forEach(order => {
                         const card = document.createElement("div");
                         card.className = "card shadow-sm";
-                        card.style.minWidth = "200px"; // larghezza minima per slider
-                        card.style.flex = "0 0 auto"; // impedisce di ridursi troppo
+                        card.style.minWidth = "200px";
+                        card.style.flex = "0 0 auto";
                         card.innerHTML = `
                             <div class="card-body">
                                 <h5 class="card-title">#${order._id}</h5>
                                 <p class="card-text">Total: ${order.totalPrice.toFixed(2)} €</p>
+                                <p class="card-text"><strong>Status:</strong> ${order.status}</p>
                                 <a href="/FastFoodOrders.html?id=${order._id}" class="btn btn-primary btn-sm">
-                                    View Order.
+                                    View Order
                                 </a>
                             </div>
                         `;
-                        ordersContainer.appendChild(card);
+                        const cardBody = card.querySelector(".card-body");
+                        if (order.status !== "cancelled" && order.status !== "delivered") {
+                            // Se lo stato è "ready", aggiungo il bottone per segnare l'ordine come "consegnato"
+                            if (order.status === "ready") {
+                                const deliverBtn = document.createElement("button");
+                                deliverBtn.className = "btn btn-success btn-sm";
+                                deliverBtn.textContent = "Mark as Delivered";
+                                deliverBtn.addEventListener("click", async () => {
+                                    try {
+                                        const res = await fetch(`/api/orders/${order._id}/status`, {
+                                            method: "PATCH",
+                                            headers: { "Content-Type": "application/json" },
+                                            body: JSON.stringify({ status: "delivered" })
+                                        });
+                                        if (!res.ok) {
+                                            const err = await res.json();
+                                            alert("Error: " + (err.message || "Failed to update order status"));
+                                            return;
+                                        }
+                                        const updatedOrder = await res.json();
+                                        alert(`Order #${updatedOrder._id} marked as delivered!`);
+                                        deliverBtn.remove();
+                                        card.remove();//Aggiorno alla premuta del tasto per cambiare il div dove inserire la card
+                                        inactiveOrdersContainer.appendChild(card);
+                                        card.querySelector("p strong").parentElement.innerHTML = `<strong>Status:</strong> delivered`;
+                                    } catch (err) {
+                                        console.error("Errore aggiornamento ordine:", err);
+                                        alert("Error while updating order status.");
+                                    }
+                                });
+                                cardBody.appendChild(deliverBtn);
+                            }
+                            activeOrdersContainer.appendChild(card);
+                        } else {
+                            inactiveOrdersContainer.appendChild(card);
+                        }
                     });
+                    // Se non ci sono ordini attivi/inattivi, mostro un messaggio
+                    if (activeOrdersContainer.children.length === 0) {
+                        activeOrdersContainer.innerHTML = "<p>No active orders.</p>";
+                    }
+                    if (inactiveOrdersContainer.children.length === 0) {
+                        inactiveOrdersContainer.innerHTML = "<p>No inactive orders.</p>";
+                    }
                 } catch (err) {
                     console.error("Errore nel caricamento degli ordini:", err);
-                    ordersContainer.innerHTML = "<p>Error while loading orders.</p>";
+                    activeOrdersContainer.innerHTML = "<p>Error while loading orders.</p>";
+                    inactiveOrdersContainer.innerHTML = "<p>Error while loading orders.</p>";
                 }
             });
 
@@ -145,37 +192,43 @@
                         restaurantsContainer.innerHTML = "<p>No restaurants available!</p>";
                         return;
                     }
+                    // Creo un array con i dati estesi (per il numero degli ordini, categorie e tag)
+                    const restaurantData = [];
                     for (const restaurant of restaurants) {
-                        // Recupero numero di ordini tramite la funzione dedicata
                         const numOrders = await getRestaurantOrdersNumber(restaurant._id);
-                        // Recupero tags e categorie
                         const tags = await getRestaurantMenuTags(restaurant._id);
                         const categories = await getRestaurantMenuCategories(restaurant._id);
+
+                        restaurantData.push({
+                            ...restaurant,
+                            numOrders: numOrders !== null ? numOrders : 0,
+                            tags,
+                            categories
+                        });
+                    }
+                    // Ordino in base a numOrders in ordine decrescente
+                    restaurantData.sort((a, b) => b.numOrders - a.numOrders);
+
+                    restaurantsContainer.innerHTML = "";
+
+                    for (const r of restaurantData) {
                         const col = document.createElement("div");
                         col.className = "col-md-4 mb-3";
-                        // Creo la card
                         col.innerHTML = `
                             <div class="card shadow-sm h-100">
                                 <div class="card-body d-flex flex-column">
-                                    <h5 class="card-title">${restaurant.name}</h5>
-                                    <p class="card-text">Number of orders: ${numOrders !== null ? numOrders : "N/A"}</p>
-                                    <a href="/FastFoodClientOrder.html?id=${restaurant._id}" class="btn btn-primary mt-auto">
+                                    <h5 class="card-title">${r.name}</h5>
+                                    <p class="card-text">Number of orders: ${r.numOrders}</p>
+                                    <a href="/FastFoodClientOrder.html?id=${r._id}" class="btn btn-primary mt-auto">
                                         Order Now!
                                     </a>
                                     <div class="d-none restaurant-info" 
-                                        data-tags='${JSON.stringify(tags)}' 
-                                        data-categories='${JSON.stringify(categories)}'>
+                                        data-tags='${JSON.stringify(r.tags)}' 
+                                        data-categories='${JSON.stringify(r.categories)}'>
                                     </div>
                                 </div>
                             </div>
                         `;
-                        //Inserisco un link con l'id del ristorante per andare poi a ordinare.
-                        //Per recuperare le informazioni nascoste:
-                        /*
-                            const infoDiv = document.querySelector(".restaurant-info");
-                            const tags = JSON.parse(infoDiv.dataset.tags);
-                            const categories = JSON.parse(infoDiv.dataset.categories);
-                        */
                         restaurantsContainer.appendChild(col);
                     }
                 } catch (err) {
@@ -216,19 +269,21 @@
                 const nameFilter = nameInput.value.toLowerCase();
                 const categoryFilter = categorySelect.value;
                 const tagFilter = tagSelect.value;
+                const allCards = Array.from(restaurantsContainer.children); // Ricarico le card
+
                 allCards.forEach(cardCol => {
                     const infoDiv = cardCol.querySelector(".restaurant-info");
                     const tags = infoDiv ? JSON.parse(infoDiv.dataset.tags) : [];
                     const categories = infoDiv ? JSON.parse(infoDiv.dataset.categories) : [];
+
                     let match = true;
-                    // Filtro per nome
                     const restaurantName = cardCol.querySelector(".card-title").textContent.toLowerCase();
+
                     if (nameFilter && !restaurantName.includes(nameFilter)) match = false;
-                    // Filtro per categoria
                     if (categoryFilter && !categories.includes(categoryFilter)) match = false;
-                    // Filtro per tag
                     if (tagFilter && !tags.includes(tagFilter)) match = false;
-                    cardCol.style.display = match ? "block" : "none";
+
+                    cardCol.style.display = match ? "" : "none"; 
                 });
             }
             // Event listener sui filtri

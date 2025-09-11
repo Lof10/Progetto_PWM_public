@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const Client = require('../models/client.model.js');
 const User = require('../models/user.model.js');
+const Order = require('../models/order.model.js');
 
 /**
  * @swagger
@@ -168,7 +169,7 @@ router.get('/:id', async (req, res) => {
 router.put('/:id', async (req, res) => {
     try{
     const {id} = req.params;
-    const tempUser = await User.find({_id: req.body.userId});
+    const tempUser = await User.findById(req.body.userId);
     if(tempUser.type != 'client'){
         return res.status(400).json({ message: 'User type must be client'});
     }
@@ -211,7 +212,7 @@ router.delete('/:id', async (req, res) => {
     const {id} = req.params;
 
     //Logic to delete orders associated with the client 
-    const deletedOrders = await Order.deleteMany({clientId: id});
+    const deletedOrders = await Order.deleteMany({customerId: id});
     console.log(`Deleted ${deletedOrders.deletedCount} orders associated with the client.`);
 
     const client = await Client.findByIdAndDelete(id);

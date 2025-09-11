@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const User = require('../models/user.model.js');
 const Restaurant = require('../models/restaurant.model.js');
 const Client = require('../models/client.model.js');
+const Order = require('../models/order.model.js');
 
 /**
  * @swagger
@@ -25,8 +26,8 @@ const Client = require('../models/client.model.js');
  */
 router.get('/', async (req, res) => {
     try {
-    const products = await User.find({});
-    res.status(200).json(products);
+    const users = await User.find({});
+    res.status(200).json(users);
     } catch (error) {
     res.status(500).json({ message: error.message });
     }
@@ -146,39 +147,45 @@ router.get('/:id', async (req, res) => {
  *         description: Errore interno del server
  */
 router.put('/:id', async (req, res) => {
-    try{
-    const {id} = req.params;
-    if(req.body.password){
-        req.body.password = crypto.createHash('sha256').update(req.body.password).digest('hex');
-    }
-    const tempuser = await User.findById(id);
+    try {
+        const { id } = req.params;
 
-    //Logic to delete associated client/restaurant if user type is changed
-    if(tempuser.type != req.body.type){
-        if(req.body.type == 'restaurant'){
-            const tempRestaurant = await Restaurant.findOne({userId: id});
-            if(tempRestaurant){
-                const deleteRestaurant = await Restaurant.findByIdAndDelete(tempRestaurant._id);
-                console.log("Associated restaurant deleted");
-            }
-        }else{
-            const tempClient = await Client.findOne({userId: id});
-            if(tempClient){
-                const deleteClient = await Client.findByIdAndDelete(tempClient._id);
-                console.log("Associated client deleted");
+        // Hash della password se presente
+        if (req.body.password) {
+            req.body.password = crypto.createHash('sha256').update(req.body.password).digest('hex');
+        }
+
+        // Trovo l'utente attuale
+        const tempUser = await User.findById(id);
+        if (!tempUser) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
+        // Se il tipo dell'utente cambia, elimino il record associato
+        if (tempUser.type !== req.body.type) {
+            if (req.body.type === 'restaurant') {
+                // Utente diventa ristorante → elimino il client associato
+                const tempClient = await Client.findOne({ userId: id });
+                if (tempClient) {
+                    await Client.findByIdAndDelete(tempClient._id);
+                    console.log("Associated client deleted");
+                }
+            } else {
+                // Utente diventa client → elimino il ristorante associato
+                const tempRestaurant = await Restaurant.findOne({ userId: id });
+                if (tempRestaurant) {
+                    await Restaurant.findByIdAndDelete(tempRestaurant._id);
+                    console.log("Associated restaurant deleted");
+                }
             }
         }
-    }
 
-    //Actual user update
-    const user = await User.findByIdAndUpdate(id, req.body);
-    if(!user){
-        return res.status(404).json({message: 'User not found'});
-    }
-    const updatedUser = await User.findById(id);
-    res.status(200).json(updatedUser);
-    } catch (error) { 
-    res.status(500).json({ message: error.message });
+        // Aggiorno l'utente
+        const updatedUser = await User.findByIdAndUpdate(id, req.body, { new: true });
+        res.status(200).json(updatedUser);
+
+    } catch (error) {
+        res.status(500).json({ message: error.message });
     }
 });
 
@@ -211,8 +218,11 @@ router.delete('/:id', async (req, res) => {
 
     //Logic to delete associated client/restaurant and orders
     const tempuser = await User.findById(id);
+    if (!tempuser) {
+      return res.status(404).json({ message: 'User not found' });
+    }
     if(tempuser.type == 'restaurant'){
-        const tempRestaurant = await Restaurant.findOne({userId: id});
+        const tempRestaurant = await Restaurant.findOne({userId: tempuser._id});
         if(tempRestaurant){
             const deleteOrders = await Order.deleteMany({restaurantId: tempRestaurant._id});
             console.log("Associated orders deleted");
@@ -220,9 +230,9 @@ router.delete('/:id', async (req, res) => {
             console.log("Associated restaurant deleted");
         }
     }else{
-        const tempClient = await Client.findOne({userId: id});
+        const tempClient = await Client.findOne({userId: tempuser._id});
         if(tempClient){
-            const deleteOrders = await Order.deleteMany({clientId: tempClient._id});
+            const deleteOrders = await Order.deleteMany({customerId: tempClient._id});
             console.log("Associated orders deleted");
             const deleteClient = await Client.findByIdAndDelete(tempClient._id);
             console.log("Associated client deleted");
@@ -233,7 +243,7 @@ router.delete('/:id', async (req, res) => {
     if(!user){
         return res.status(404).json({message: 'User not found'});
     }
-    res.status(200).json({message : 'User deleted successfully'});
+    res.status(200).json(user);
     } catch (error) {
     res.status(500).json({ message: error.message });
     }

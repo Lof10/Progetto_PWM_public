@@ -155,7 +155,7 @@
                     const client = await clientRes.json();
                     document.getElementById("c_name").textContent = "Name: " + (client.name ?? "N/A");
                     document.getElementById("c_surname").textContent = "Surname: " + (client.surname ?? "N/A");
-                    document.getElementById("c_payment").textContent = "Payment method: " + (client.paymentMethod ?? "N/A");
+                    document.getElementById("c_payment").textContent = "Payment method: " + formatPaymentMethod(client.paymentMethod);
                 } catch (err) {
                     console.error("Errore caricamento info:", err);
                     alert("Could not load user/client info");
@@ -203,7 +203,7 @@
                 });
                 if(!res.ok) throw new Error("Errore aggiornando utente");
                 alert("User updated successfully");
-                await loadUserClientInfo();
+                window.location.reload();
                 document.getElementById("editPassword").value = ""; // svuota il campo
             } catch(err) {
                 console.error(err);
@@ -235,29 +235,37 @@
             //Form di modifica del cliente
             document.getElementById("c_editForm").addEventListener("submit", async (e) => {
                 e.preventDefault();
-
                 const updatedClient = {};
                 const name = document.getElementById("editClientName").value.trim();
-                if(name) updatedClient.name = name;
+                if (name) updatedClient.name = name;
 
                 const surname = document.getElementById("editClientSurname").value.trim();
-                if(surname) updatedClient.surname = surname;
+                if (surname) updatedClient.surname = surname;
 
                 const paymentMethod = document.getElementById("editPaymentMethod").value;
-                if(paymentMethod) updatedClient.paymentMethod = paymentMethod;
+                if (paymentMethod) updatedClient.paymentMethod = paymentMethod;
 
                 try {
+                    const getRes = await fetch(`/api/clients/${clientId}`);
+                    if (!getRes.ok) throw new Error("Errore recuperando i dati del cliente");
+                    const existingClient = await getRes.json();
+
+                    //Unisco i dati attuali con quelli nuovi se ce ne sono
+                    const finalClient = {
+                        ...existingClient,
+                        ...updatedClient
+                    };
                     const res = await fetch(`/api/clients/${clientId}`, {
                         method: "PUT",
                         headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(updatedClient)
+                        body: JSON.stringify(finalClient)
                     });
 
-                    if(!res.ok) throw new Error("Errore aggiornando cliente");
+                    if (!res.ok) throw new Error("Errore aggiornando cliente");
 
                     alert("Client updated successfully");
-                    await loadUserClientInfo(); // ricarica le informazioni aggiornate
-                } catch(err) {
+                    window.location.reload();
+                } catch (err) {
                     console.error(err);
                     alert("Failed to update client");
                 }
@@ -284,6 +292,15 @@
                 }
             });
 
+            //Funzione di mapping per scrivere meglio i metodi di pagamento
+            function formatPaymentMethod(method) {
+                const map = {
+                    paypal: "Paypal",
+                    cash: "Cash",
+                    credit_card: "Credit card"
+                };
+                return map[method] || method || "N/A";
+            }
         </script>
     </body>
 </html>

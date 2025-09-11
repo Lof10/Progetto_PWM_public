@@ -1,268 +1,482 @@
-/* -------------------- BASE -------------------- */
+/* FastFood Chain Style CSS */
+:root {
+    --primary: #e63946;
+    --primary-light: #f28482;
+    --secondary: #f1faee;
+    --accent: #fca311;
+    --dark: #14213d;
+    --light: #ffffff;
+    --gray: #e5e5e5;
+}
+
+* {
+    box-sizing: border-box;
+}
+
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #fff8f0;
-    color: #333;
+    background-color: var(--secondary);
+    color: var(--dark);
     margin: 0;
+    padding: 0;
+    min-height: 100vh;
+}
+
+/* Main container styling */
+.main-container {
+    max-width: 1200px;
+    margin: 0 auto;
     padding: 20px;
-    line-height: 1.6;
-}
-
-/* CONTENITORI GENERALI */
-div, form#userSignInForm, .info_container, #edit_container, form#restaurantProfileForm {
-    max-width: 600px;
-    margin: 40px auto;
-    background-color: #fffaf0;
-    padding: 25px 30px;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-    text-align: center;
-}
-
-/* TITOLI */
-h1 {
-    color: #e63946;
-    text-align: center;
-    font-weight: bold;
+    background-color: var(--light);
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    margin-top: 20px;
     margin-bottom: 20px;
-    text-shadow: 1px 1px 2px #f4a261;
+}
+
+/* Homepage container */
+.homepage-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Header styling */
+.homepage-header {
+    background-color: var(--light);
+    border-radius: 15px;
+    padding: 15px 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.homepage-header span {
+    color: var(--primary);
+    font-weight: bold;
+    font-size: 1.8rem;
+}
+
+/* Navigation pills */
+.nav-pills .nav-link {
+    color: var(--dark);
+    font-weight: 500;
+    margin: 0 5px;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+}
+
+.nav-pills .nav-link:hover {
+    background-color: var(--gray);
+}
+
+.nav-pills .nav-link.active {
+    background-color: var(--primary);
+    color: var(--light);
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--primary);
+    margin-bottom: 20px;
+}
+
+h1 {
+    font-size: 2.5rem;
+    text-align: center;
+    margin-top: 20px;
 }
 
 h2 {
-    color: #f4a261;
-    text-align: center;
-    margin-bottom: 25px;
+    font-size: 1.8rem;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 10px;
 }
 
-h3, h4 {
-    color: #e63946;
-    text-align: center;
-    margin: 15px 0 10px 0;
-}
-
-h5, h6 {
-    color: #1d3557;
-    margin: 10px 0 5px 0;
-}
-
-/* FORM E INPUT */
-form {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-}
-
+/* Form styling */
 .form-label {
     font-weight: 600;
-    color: #1d3557;
+    color: var(--dark);
+    margin-bottom: 8px;
 }
 
-.form-control,
-.form-select {
-    border-radius: 8px;
-    padding: 10px;
-    border: 1px solid #ced4da;
-    transition: all 0.2s ease;
+.form-control, .form-select {
+    border: 2px solid var(--gray);
+    border-radius: 10px;
+    padding: 12px 15px;
+    transition: all 0.3s ease;
 }
 
-.form-control:focus,
-.form-select:focus {
-    border-color: #ff6b01;
-    box-shadow: 0 0 5px rgba(255,107,1,0.3);
-    outline: none;
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 0.25rem rgba(230, 57, 70, 0.25);
+}
+
+/* Buttons */
+.btn {
+    border-radius: 25px;
+    padding: 10px 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border: none;
 }
 
 .btn-primary {
-    background-color: #ff6b01;
-    border: none;
-    font-weight: bold;
-    border-radius: 8px;
-    width: 100%;
-    padding: 10px;
-    margin-top: 10px;
-    transition: background-color 0.2s ease, transform 0.2s ease;
+    background-color: var(--primary);
+    color: var(--light);
 }
 
 .btn-primary:hover {
-    background-color: #e65a00;
+    background-color: var(--dark);
     transform: translateY(-2px);
 }
 
-/* LINK */
-a {
-    text-decoration: none;
-    transition: color 0.2s ease;
-}
-a:hover {
-    text-decoration: underline;
+.btn-success {
+    background-color: var(--accent);
+    color: var(--dark);
 }
 
-/* NAVBAR */
-.homepage-header {
-    background-color: #fff3e6;
-    border-bottom: 2px solid #e63946;
-    padding: 24px 0;
-    margin-bottom: 32px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.btn-success:hover {
+    background-color: #e69c00;
+    color: var(--dark);
 }
 
-.homepage-header .fs-4 {
-    font-size: 2rem;
-    color: #e63946;
-    font-weight: bold;
-    letter-spacing: 1px;
-    margin-left: 8px;
-    text-shadow: 1px 1px 2px #f4a261;
+.btn-danger {
+    background-color: #d90429;
 }
 
-.homepage-header .nav-link {
-    color: #457b9d;
-    font-weight: 500;
-    border-radius: 6px;
-    padding: 8px 16px;
-    transition: background 0.2s, color 0.2s, transform 0.2s;
+.btn-danger:hover {
+    background-color: #b1001d;
 }
 
-.homepage-header .nav-link.active,
-.homepage-header .nav-link:hover {
-    background-color: #e63946;
-    color: #fff;
-    transform: scale(1.05);
+/* Card styling */
+.card {
+    border: none;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    margin-bottom: 20px;
+    height: 100%;
 }
 
-/* CARDS GENERALI */
-.card, .fastfood-card, #platesContainer .card {
-    border-radius: 10px;
-    background-color: #fffdf8;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
-    transition: transform 0.2s, box-shadow 0.3s;
-    margin-bottom: 10px;
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
 }
 
-.card:hover, .fastfood-card:hover, #platesContainer .card:hover {
-    transform: translateY(-5px) scale(1.02);
-    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+.card-img-top {
+    height: 180px;
+    object-fit: cover;
 }
 
 .card-body {
-    padding: 12px 15px;
+    padding: 20px;
 }
 
 .card-title {
-    font-size: 1.1rem;
-    font-weight: bold;
-    color: #e63946;
-    text-align: center;
+    color: var(--primary);
+    font-weight: 600;
 }
 
 .card-text {
-    font-size: 0.9rem;
-    line-height: 1.4;
+    color: var(--dark);
 }
 
-.order-status-select {
-    margin-top: 5px;
-    max-width: 150px;
+/* Card wrapper for grid layout */
+.card-wrapper {
+    width: 100%;
 }
 
-/* IMMAGINI E PLATE PAGE */
-#plateimg, .card-img-top {
-    max-width: 100%;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    transition: transform 0.3s;
-}
-#plateimg:hover, .card-img-top:hover {
-    transform: scale(1.05);
-}
-
-/* INGREDIENTI E ISTRUZIONI */
-#ingredientList {
-    list-style-type: disc;
-    padding-left: 20px;
-    margin-bottom: 15px;
+/* Slider container for orders */
+.slider-container {
+    display: flex;
+    overflow-x: auto;
+    gap: 15px;
+    padding: 10px 5px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary) var(--gray);
 }
 
-#makingInstructions {
-    background-color: #fefae0;
-    padding: 12px;
+.slider-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.slider-container::-webkit-scrollbar-track {
+    background: var(--gray);
     border-radius: 10px;
-    line-height: 1.5;
-    margin-bottom: 20px;
 }
 
-/* PULSANTI SECONDARI */
-#tagbtn, #clientOrderForm .btn-success, #edit_container .btn-primary, #restaurantProfileForm .btn-primary {
-    font-weight: bold;
-    border-radius: 8px;
-    transition: all 0.3s;
+.slider-container::-webkit-scrollbar-thumb {
+    background-color: var(--primary);
+    border-radius: 10px;
 }
 
-#tagbtn {
-    background-color: #f4a261;
-    color: white;
+/* Info container */
+.info_container {
+    background-color: var(--light);
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Edit container */
+#edit_container {
+    background-color: var(--light);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Alert styling */
+.alert {
+    border-radius: 15px;
     border: none;
-    cursor: default;
-}
-#tagbtn:hover:enabled,
-#clientOrderForm .btn-success:hover,
-#edit_container .btn-primary:hover,
-#restaurantProfileForm .btn-primary:hover {
-    background-color: #e76f51;
-    transform: scale(1.05);
 }
 
-/* LINK TUTORIAL */
-a#tutorial {
+.alert-info {
+    background-color: #a8dadc;
+    color: var(--dark);
+}
+
+/* Link styling */
+a {
+    color: var(--primary);
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+a:hover {
+    color: var(--dark);
+}
+
+/* Tag buttons */
+.btn-primary[disabled] {
+    background-color: var(--primary-light);
+    border-color: var(--primary-light);
+    margin: 5px;
+}
+
+/* Image container */
+#thumbnailcontainer {
+    text-align: center;
+    margin: 20px 0;
+}
+
+#plateimg {
+    max-width: 100%;
+    height: auto;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Ingredient list */
+#ingredientList {
+    columns: 2;
+    list-style-type: none;
+    padding-left: 0;
+}
+
+#ingredientList li {
+    padding: 5px 0;
+    position: relative;
+    padding-left: 20px;
+}
+
+#ingredientList li:before {
+    content: "•";
+    color: var(--primary);
+    font-weight: bold;
+    position: absolute;
+    left: 0;
+}
+
+/* Tutorial link */
+#tutorial {
     display: inline-block;
     margin-top: 15px;
-    font-weight: bold;
-    text-decoration: none;
-    color: #f4a261;
-    border: 2px solid #f4a261;
-    padding: 6px 12px;
-    border-radius: 8px;
-    transition: all 0.3s;
+    padding: 10px 20px;
+    background-color: var(--primary);
+    color: white;
+    border-radius: 25px;
+    font-weight: 600;
 }
-a#tutorial:hover:not(.disabled) {
-    background-color: #f4a261;
-    color: #fff;
-    transform: scale(1.05);
+
+#tutorial:hover {
+    background-color: var(--dark);
+    color: white;
 }
-a#tutorial.disabled {
+
+#tutorial.disabled {
+    background-color: var(--gray);
+    color: #6c757d;
     pointer-events: none;
-    opacity: 0.5;
 }
 
-/* SLIDER ORDINI */
-#inactiveOrdersSlider {
-    overflow-x: auto;
+/* Filter section */
+.mb-3 .form-control, 
+.mb-3 .form-select {
+    margin-bottom: 10px;
+}
+
+/* Order status select */
+.order-status-select {
+    max-width: 150px;
+    display: inline-block;
+}
+
+/* FIXED: Grid layout for cards in restaurant profile and complete restaurant profile */
+#mealsContainer {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+#menu_cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+/* Restaurant menu grid */
+#r_menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .main-container, .homepage-container {
+        padding: 15px;
+        margin: 10px;
+    }
+    
+    h1 {
+        font-size: 2rem;
+    }
+    
+    h2 {
+        font-size: 1.5rem;
+    }
+    
+    .homepage-header {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .nav-pills {
+        margin-top: 15px;
+        justify-content: center;
+    }
+    
+    .card {
+        margin-bottom: 15px;
+    }
+    
+    #ingredientList {
+        columns: 1;
+    }
+    
+    .slider-container {
+        flex-direction: column;
+        overflow-x: hidden;
+    }
+    
+    .btn {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    /* Adjust grid for smaller screens */
+    #mealsContainer, #menu_cards, #r_menu {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 15px;
+    }
+}
+
+@media (max-width: 576px) {
+    .main-container {
+        padding: 10px;
+    }
+    
+    h1 {
+        font-size: 1.8rem;
+    }
+    
+    .form-control, .form-select {
+        padding: 10px;
+    }
+    
+    .card-img-top {
+        height: 150px;
+    }
+    
+    /* Single column for very small screens */
+    #mealsContainer, #menu_cards, #r_menu {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Animation for form elements */
+.form-control, .form-select, .btn {
+    transition: all 0.3s ease;
+}
+
+/* Focus states for accessibility */
+.form-control:focus, .form-select:focus, .btn:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Custom checkbox styling */
+.form-check-input:checked {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+/* Badge styling */
+.badge {
+    background-color: var(--accent);
+    color: var(--dark);
+    font-weight: 600;
+}
+
+/* Text emphasis */
+.text-danger {
+    color: var(--primary) !important;
+}
+
+.text-muted {
+    color: #6c757d !important;
+}
+
+/* Card slider for complete restaurant profile */
+#mealsContainer.slider-container {
     display: flex;
-    gap: 15px;
-    padding: 10px 0;
-    scroll-behavior: smooth;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 20px;
 }
 
-#inactiveOrdersSlider .card {
-    min-width: 250px;
+#mealsContainer.slider-container .card-wrapper {
     flex: 0 0 auto;
+    width: 250px;
+    margin-right: 15px;
 }
 
-/* RESPONSIVE */
-@media (max-width: 600px) {
-    div, form#userSignInForm {
-        padding: 20px;
-        margin: 20px;
-    }
-    h1, #platename {
-        font-size: 24px;
-    }
-    #category, #area {
-        font-size: 16px;
-    }
+/* Restaurant profile menu cards */
+#menu_cards.slider-container {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 20px;
 }
+
+#menu_cards.slider-container .card-wrapper {
+    flex: 0 0 auto;
+    width: 280px;
+    margin-right: 15px;
+}
+

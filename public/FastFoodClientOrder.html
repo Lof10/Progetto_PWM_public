@@ -8,8 +8,11 @@
         <link rel="stylesheet" href="FastFoodStyle.css">
     </head>
     <body>
-        <div>
+        <div class="main-container">
             <h1 id="r_name"></h1>
+            <button onclick="window.history.back()" class="btn btn-secondary mb-3">
+                ← Back
+            </button>
             <h3 id="r_address">Address: </h3>
             <h3 id="r_phone">Phone number: </h3>
             <form id="clientOrderForm">
@@ -90,7 +93,7 @@
                         <h5 class="card-title">${meal.strMeal ?? "Unnamed meal"}</h5>
                         <p class="card-text">Price: €${item.price?.toFixed(2) ?? "N/A"}</p>
                         <p class="card-text">Wait: ${item.prepTime ?? "?"} min</p>
-                        <a href="FastFoodMeal.html?id=${meal._id}" 
+                        <a href="FastFoodMeals.html?id=${meal._id}" 
                         class="btn btn-sm btn-primary mb-2">Details</a>
                         <div>
                         <label for="qty-${meal._id}">Qty:</label>
@@ -127,7 +130,6 @@
                 const wait = parseInt(input.dataset.wait) || 0;
 
                 totalPrice += qty * price;
-                // ipotesi: il tempo totale è proporzionale alla quantità
                 if (qty > 0) {
                     totalWait = Math.max(totalWait, wait);
                 }
@@ -170,7 +172,7 @@
                         items.push({
                             meal: input.id.replace("qty-", ""), // l'_id del meal
                             quantity: qty,
-                            price: qty * price // prezzo totale per questo piatto
+                            price: (qty * parseFloat(input.dataset.price)) // <--- CORRETTO
                         });
                     }
                 });
@@ -201,6 +203,7 @@
                     alert("Order placed successfully! Order ID: " + createdOrder._id);
                     form.reset();
                     updateTotals();
+                    window.location.href="/";
                 } catch (err) {
                     console.error("Error placing order:", err);
                     alert("Could not place the order: " + err.message);

@@ -8,7 +8,7 @@
         <link rel="stylesheet" href="FastFoodStyle.css">
     </head>
     <body>
-        <div>
+        <div class="main-container">
         <h1>FastFood</h1>
         <h2>Sign in to our platform!</h2>
         <form id="userSignInForm">
@@ -82,7 +82,7 @@
                     if (newUser.type === "client") {
                     window.location.href = "/FastFoodCompleteClientProfile.html";
                     } else if (newUser.type === "restaurant") {
-                    window.location.href = "/FasfFoodCompleteRestaurantProfile.html";
+                    window.location.href = "/FastFoodCompleteRestaurantProfile.html";
                     }
 
                 } catch (error) {

@@ -3,6 +3,7 @@ const router = express.Router();
 const User = require('../models/user.model.js');
 const Meal = require('../models/meal.model.js');
 const Restaurant = require('../models/restaurant.model.js');
+const Order = require('../models/order.model.js');
 
 /**
  * @swagger
@@ -76,12 +77,15 @@ router.get('/', async (req, res) => {
  */
 router.post('/', async (req, res) => {
     try {
-    tempUser = await User.find({_id: req.body.userId});
-    if(tempUser.type != 'restaurant'){
-        return res.status(400).json({ message: 'User type must be restaurant'});
+    const tempUser = await User.findById(req.body.userId);
+    if (!tempUser) {
+    return res.status(400).json({ message: 'User not found' });
+    }
+    if (tempUser.type !== 'restaurant') {
+    return res.status(400).json({ message: 'User type must be restaurant' });
     }
     for(let i=0; i<req.body.menu.length; i++){
-        tempMeal = await Meal.find({_id: req.body.menu[i].meal});
+        tempMeal = await Meal.findById(req.body.menu[i].meal);
         if(!tempMeal){
             return res.status(400).json({ message: 'Meal with id '+ req.body.menu[i].meal + ' does not exist'});
         }  
@@ -175,7 +179,7 @@ router.get('/:id', async (req, res) => {
 router.put('/:id', async (req, res) => {
     try{
     const {id} = req.params;
-    tempUser = await User.find({_id: req.body.userId});
+    tempUser = await User.findById(req.body.userId);
     if(tempUser.type != 'restaurant'){
         return res.status(400).json({ message: 'User type must be restaurant'});
     }
@@ -183,18 +187,19 @@ router.put('/:id', async (req, res) => {
         return res.status(400).json({message:"The menù must contain at least one plate"});
     }
     for(let i=0; i<req.body.menu.length; i++){
-        tempMeal = await Meal.find({_id: req.body.menu[i].meal});
+        tempMeal = await Meal.findById(req.body.menu[i].meal);
         if(!tempMeal){
             return res.status(400).json({ message: 'Meal with id '+ req.body.menu[i].meal + ' does not exist'});
         }  
     }
-    const restaurant = await Restaurant.findByIdAndUpdate(id, req.body);
+    const restaurant = await Restaurant.findByIdAndUpdate(id, req.body, { new: true });
     if(!restaurant){
         return res.status(404).json({message: 'Restaurant not found'});
     }
     const updatedRestaurant = await Restaurant.findById(id);
     res.status(200).json(updatedRestaurant);
     } catch (error) {
+    console.error("PUT /api/restaurants/:id error:", error);
     res.status(500).json({ message: error.message });
     }
 });
@@ -224,15 +229,16 @@ router.put('/:id', async (req, res) => {
 router.delete('/:id', async (req, res) => {
     try {
     const {id} = req.params;
-
-    //Logic to delete orders associated with the restaurant 
-    const deletedOrders = await Order.deleteMany({restaurantId: id});
-    console.log(`Deleted ${deletedOrders.deletedCount} orders associated with the restaurant.`);
-
+        
     const restaurant = await Restaurant.findByIdAndDelete(id);
     if(!restaurant){
         return res.status(404).json({message: 'Restaurant not found'});
     }
+
+    //Logic to delete orders associated with the restaurant 
+    const deletedOrders = await Order.deleteMany({restaurantId: restaurant._id});
+    console.log(`Deleted ${deletedOrders.deletedCount} orders associated with the restaurant.`);
+    
     res.status(200).json(restaurant);
     } catch (error) {
     res.status(500).json({ message: error.message });

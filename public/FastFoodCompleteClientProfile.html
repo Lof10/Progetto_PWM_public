@@ -8,7 +8,7 @@
         <link rel="stylesheet" href="FastFoodStyle.css">
     </head>
     <body>
-        <div>
+        <div class="main-container">
             <h1>FastFood</h1>
             <h2>Complete your client profile!</h2>
             <form id="clientProfileForm">
@@ -38,7 +38,7 @@
         <script>
             //Funzione per il redirect pre homepage
             document.addEventListener("DOMContentLoaded", async () => {
-                await mainRedirectPreHome();
+                await mainRedirectCompleteProfile();
             });
             
             //Script per il completamento del profilo cliente in post
@@ -63,7 +63,7 @@
 
                     if (response.ok) {
                         alert('Client profile created successfully!');
-                        window.location.href = '/FastFoodClientHome.html'; // reindirizza alla home page
+                        window.location.href = '/FastFoodClientHomePage.html'; // reindirizza alla home page
                     } else {
                         const errorData = await response.json();
                         alert('Error: ' + errorData.message);

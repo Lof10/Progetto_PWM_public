@@ -1,136 +1,155 @@
+// Parser di id anche sottoforma di campo _id o oid come risultato di chiamate api
+function asId(v) {
+  if (!v) return null;
+  if (typeof v === 'string') return v;
+  if (typeof v === 'object') {
+    if (v._id) return String(v._id);
+    // Mongoose ObjectId serializzato?
+    if (v.$oid) return String(v.$oid);
+  }
+  try { return String(v); } catch { return null; }
+}
+
 //Funzione per estrarre i valori dei cookies
 function getCookie(name) {
   const cookies = document.cookie.split(';');
   for (let cookie of cookies) {
-      const index = cookie.indexOf('=');
-      if (index === -1) continue; // cookie senza valore
-
-      const cookieName = cookie.substring(0, index).trim();
-      const cookieValue = cookie.substring(index + 1).trim();
-
-      if (cookieName === name) {
-          return cookieValue;
-      }
+    const index = cookie.indexOf('=');
+    if (index === -1) continue;
+    const cookieName = cookie.substring(0, index).trim();
+    const cookieValue = cookie.substring(index + 1).trim();
+    if (cookieName === name) return decodeURIComponent(cookieValue);
   }
-  return null; // non trovato
+  return null;
 }
 
 //Funzione booleana per verificare se l'utente ha un profilo
-function isUserLoggedIn() {
-  return getCookie('userId') !== null;
-}
+function isUserLoggedIn() { return getCookie('userId') !== null; }
 
 //Funzione per ottenere l'Id dell'utente
-function getUserId() {
-  if (!isUserLoggedIn()) {
-    return null; // Non loggato
-  }
-  return getCookie('userId');
-} 
+function getUserId() { return isUserLoggedIn() ? getCookie('userId') : null; }
 
 //Funzione per ottenere il tipo dell'utente
 async function getUserType() {
   const userId = getUserId();
-  if (!userId) {
-    return null; // Non loggato
-  }
-  try{
-    const res = await fetch(`/api/users/${userId}`);
+  if (!userId) return null;
+  try {
+    const res = await fetch(`/api/users/${encodeURIComponent(userId)}`);
+    if (!res.ok) return null;
     const user = await res.json();
-    if(!user){
-      return null;
-    } else{
-      return user.type;
-    }
-  }catch(e){
-    console.error(e);
+    return user?.type ?? null;
+  } catch (e) {
+    console.error('getUserType error:', e);
     return null;
   }
 }
 
 //Funzione per sapere se l'utente deve terminare il profilo
 async function mustCompleteProfile() {
-  tempUserId = getUserId();
-  if(!tempUserId){
-    return false; //Non loggato
-  }
-  userType = await getUserType();
-  if (userType === 'client') {
-    const res = await fetch('api/clients/');
-    const clients = await res.json();
-    const clientProfile = clients.find(client => client.userId === tempUserId);
-    return clientProfile === undefined; // Deve completare il profilo cliente se non esiste
-  } else if (userType === 'restaurant') {
-    const res = await fetch('api/clients/');
-    const restaurants = await res.json();
-      const restaurantProfile = restaurants.find(restaurant => restaurant.userId === tempuUser.id);
-      return restaurantProfile === undefined; // Deve completare il profilo del ristorante se non esiste
-  }
+  const uid = getUserId();
+  if (!uid) return false;
 
+  const userType = await getUserType();
+  try {
+    if (userType === 'client') {
+      const res = await fetch('/api/clients');
+      if (!res.ok) return false;
+      const clients = await res.json();
+      const found = clients.some(c => asId(c.userId) === uid);
+      return !found;
+    } else if (userType === 'restaurant') {
+      const res = await fetch('/api/restaurants');
+      if (!res.ok) return true;
+      const restaurants = await res.json();
+      const found = restaurants.some(r => asId(r.userId) === uid);
+      return !found;
+    }
+    return false;
+  } catch (e) {
+    console.error('mustCompleteProfile error:', e);
+    return false;
+  }
+}
+
+//Funzione per il redirect se non l'utente non è loggato
+function redirectIfNotLogged() {
+  if (!isUserLoggedIn()) {
+    window.location.href = '/';
+    return true;
+  }
   return false;
 }
 
 //Funzione per reindirizzare l'utente alla pagina di completamento del profilo
 async function redirectToCompleteProfile() {
-    if (await mustCompleteProfile()) {
-        userType = await getUserType();
-        if (userType === 'client') {
-            window.location.href = '/FastFoodCompleteClientProfile.html';
-        } else if (userType === 'restaurant') {
-            window.location.href = '/FastFoodCompleteRestaurantProfile.html';
-        }
+  if (await mustCompleteProfile()) {
+    const t = await getUserType();
+    if (t === 'client') {
+      window.location.href = '/FastFoodCompleteClientProfile.html';
+      return true;
+    } else if (t === 'restaurant') {
+      window.location.href = '/FastFoodCompleteRestaurantProfile.html';
+      return true;
     }
+  }
+  return false;
 }
 
 //Funzione per il redirect se l'utente è già loggato ed ha già completato il profilo
-async function redirectIfLogged(){
-  if(isUserLoggedIn() && !(await mustCompleteProfile())){
-    tType = await getUserType();
-    if(tType === 'client'){
+async function redirectIfLogged() {
+  if (isUserLoggedIn() && !(await mustCompleteProfile())) {
+    const t = await getUserType();
+    if (t === 'client') {
       window.location.href = '/FastFoodClientHomePage.html';
-    } else if(tType === 'restaurant'){
+      return true;
+    } else if (t === 'restaurant') {
       window.location.href = '/FastFoodRestaurantHomePage.html';
+      return true;
     }
   }
-}
-
-//Funzione per il redirect se non l'utente non è loggato
-function redirectIfNotLogged(){
-  if(!isUserLoggedIn()){
-    window.location.href = '/';
-  }
+  return false;
 }
 
 //Funzione per il redirect generale al caricamento delle pagine prima della homepage,
 // quindi se ho il ho il cookie utente non mi serve accedere/creare account utente,
 // se ho il profilo cliente/ristorante vado già all'homepage, lo creo altrimenti
-async function mainRedirectPreHome(){
-  redirectIfNotLogged();
-  await redirectToCompleteProfile();
+async function mainRedirectPreHome() {
+  if (redirectIfNotLogged()) return;
+  if (await redirectToCompleteProfile()) return;
+  await redirectIfLogged();
+}
+
+//Redirect per le pagine di accesso e sign in
+async function mainRedirectAccessSign() {
+  if (await redirectToCompleteProfile()) return;
+  await redirectIfLogged();
+}
+
+//Redirect per il completamento dei profili
+async function mainRedirectCompleteProfile() {
+  if (redirectIfNotLogged()) return;
   await redirectIfLogged();
 }
 
 //Funzione per il redirect generale al caricamento delle pagine post homepage,
 //ha effetti solo se non abbiamo cookie utente o profili non finiti, altrimenti
 //l'utente può viaggare liberamente nelle altre pagine
-async function mainRedirectPostHome(){
-  redirectIfNotLogged();
+async function mainRedirectPostHome() {
+  if (redirectIfNotLogged()) return;
   await redirectToCompleteProfile();
 }
 
 //Redirect specializzato per il controllo post home se un utente client sta andando in pagine
 // restaurant o viceversa
-async function mainRedirectPostHomeClient(){
-  if ((await getUserType()) !== "client"){
-    window.location.href="FastFoodRestaurantHomePage.html";
-  } 
+async function mainRedirectPostHomeClient() {
+  const t = await getUserType();
+  if (t !== 'client') { window.location.href = 'FastFoodRestaurantHomePage.html'; return; }
   await mainRedirectPostHome();
 }
 
-async function mainRedirectPostHomeRestaurant(){
-  if ((await getUserType()) !== "restaurant"){
-    window.location.href="FastFoodClientHomePage.html";
-  } 
+async function mainRedirectPostHomeRestaurant() {
+  const t = await getUserType();
+  if (t !== 'restaurant') { window.location.href = 'FastFoodClientHomePage.html'; return; }
   await mainRedirectPostHome();
 }
 
@@ -244,35 +263,41 @@ async function getAllTags(){
 
 //Funzioni per ricavare dati partendo dall'user id
 //Funzione per ricavare l'id del cliente
-async function getClientId(){
+async function getClientId() {
   const uId = getUserId();
-  if(uId){
-    if((await getUserType()) != "client"){
-      return null
-    } else {
-      const response = await fetch("/api/clients");
-      const clients = await response.json();
-      const client = clients.find(c => c.userId === uId);
-      return client ? client._id : null;
-    }
-  } else{
+  if (!uId) return null;
+
+  if ((await getUserType()) !== "client") return null;
+
+  try {
+    const response = await fetch("/api/clients");
+    if (!response.ok) return null;
+
+    const clients = await response.json();
+    const client = clients.find(c => asId(c.userId) === uId);
+    return client ? client._id : null;
+  } catch (err) {
+    console.error("Errore in getClientId:", err);
     return null;
   }
 }
 
 //Funzione per ricavare l'id del ristorante
-async function getRestaurantId(){
+async function getRestaurantId() {
   const uId = getUserId();
-  if(uId){
-    if((await getUserType()) != "restaurant"){
-      return null
-    } else {
-      const response = await fetch("/api/restaurants");
-      const restaurants = await response.json();
-      const restaurant = restaurants.find(r => r.userId === uId);
-      return restaurant ? restaurant._id : null;
-    }
-  } else{
+  if (!uId) return null;
+
+  if ((await getUserType()) !== "restaurant") return null;
+
+  try {
+    const response = await fetch("/api/restaurants");
+    if (!response.ok) return null;
+
+    const restaurants = await response.json();
+    const restaurant = restaurants.find(r => asId(r.userId) === uId);
+    return restaurant ? restaurant._id : null;
+  } catch (err) {
+    console.error("Errore in getRestaurantId:", err);
     return null;
   }
 }
@@ -285,7 +310,7 @@ async function getClientOrders(){
     const response = await fetch("/api/orders");
     const orders = await response.json();
     if(!orders) return null;
-    const clientOrders = orders.filter(o => o.customerId === clientId).sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+    const clientOrders = orders.filter(o => asId(o.customerId) === asId(clientId)).sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
     return clientOrders;
   }catch(err){
     console.error("Errore fetch ordini client:", err);
@@ -301,7 +326,7 @@ async function getAllRestaurantOrders(){
   const response = await fetch("/api/orders");
   const orders = await response.json();
   if(!orders) return null;
-  const resOrders = orders.filter(o => o.restaurantId === resId).sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+  const resOrders = orders.filter(o => asId(o.restaurantId) === asId(resId)).sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
   return resOrders;
   }catch(err){
     console.error("Errore fetch ordini ristorante:", err);
@@ -324,9 +349,9 @@ async function getInactiveRestaurantOrders(){
 //Funzione per ricavare il numero di ordini di un ristorante
 async function getRestaurantOrdersNumber(resId){
   try{
-    const response = fetch("/api/orders");
+    const response = await fetch("/api/orders");
     const orders = response.ok ? await response.json() : [];
-    return (orders.filter(o => o.restaurantId === resId)).length;
+    return (orders.filter(o => asId(o.restaurantId) === asId(resId))).length;
   }catch(err){
     console.error("Errore fetch numero di ordini del ristorante:", err);
     return null;
@@ -345,7 +370,7 @@ async function getRestaurantMenuCategories(restaurantId) {
         for (const item of restaurant.menu) {
             const mealId = item.meal;
             if (!mealId) continue;
-            const mealResponse = await fetch(`/api/meals/${mealId}`);
+            const mealResponse = await fetch(`/api/meals/${asId(mealId)}`);
             if (!mealResponse.ok) continue;
             const meal = await mealResponse.json();
             if (meal.strCategory) {
@@ -372,7 +397,7 @@ async function getRestaurantMenuTags(restaurantId) {
         for (const item of restaurant.menu) {
             const mealId = item.meal;
             if (!mealId) continue;
-            const mealResponse = await fetch(`/api/meals/${mealId}`);
+            const mealResponse = await fetch(`/api/meals/${asId(mealId)}`);
             if (!mealResponse.ok) continue;
             const meal = await mealResponse.json();
             if (meal.strTags) {

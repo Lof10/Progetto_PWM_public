@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const Client = require('../models/client.model.js');
 const Restaurant = require('../models/restaurant.model.js');
+const Meal = require('../models/meal.model.js');
 const Order = require('../models/order.model.js');
 
 /**
@@ -78,16 +79,16 @@ router.get('/', async (req, res) => {
  */
 router.post('/', async (req, res) => {
     try {
-    tempClient = await Client.find({_id: req.body.customerId});
+    tempClient = await Client.findById(req.body.customerId);
     if(!tempClient){
         return res.status(400).json({ message: 'Client with id '+ req.body.customerId + ' does not exist'});
     }
-    tempRestaurant = await Restaurant.find({_id: req.body.restaurantId});
+    tempRestaurant = await Restaurant.findById(req.body.restaurantId);
     if(!tempRestaurant){
         return res.status(400).json({ message: 'Restaurant with id '+ req.body.restaurantId + ' does not exist'});
     }
     for(let i=0; i<req.body.items.length; i++){
-        tempMeal = await Meal.find({_id: req.body.items[i].meal});
+        tempMeal = await Meal.findById(req.body.items[i].meal);
         if(!tempMeal){
             return res.status(400).json({ message: 'Meal with id '+ req.body.items[i].meal + ' does not exist'});
         } 
@@ -97,8 +98,6 @@ router.post('/', async (req, res) => {
         for(let j=0; j<tempRestaurant.menu.length; j++){
             if(tempRestaurant.menu[j].meal.toString() === req.body.items[i].meal){
                 mealFound = true;
-                //set the price at the moment of the order
-                req.body.items[i].price = tempRestaurant.menu[j].price;
                 break;
             }
         }
@@ -197,16 +196,16 @@ router.get('/:id', async (req, res) => {
 router.put('/:id', async (req, res) => {
     try{
     const {id} = req.params;
-    tempClient = await Client.find({_id: req.body.customerId});
+    tempClient = await Client.findById(req.body.customerId);
     if(!tempClient){
         return res.status(400).json({ message: 'Client with id '+ req.body.customerId + ' does not exist'});
     }
-    tempRestaurant = await Restaurant.find({_id: req.body.restaurantId});
+    tempRestaurant = await Restaurant.findById(req.body.restaurantId);
     if(!tempRestaurant){
         return res.status(400).json({ message: 'Restaurant with id '+ req.body.restaurantId + ' does not exist'});
     }
     for(let i=0; i<req.body.items.length; i++){
-        tempMeal = await Meal.find({_id: req.body.items[i].meal});
+        tempMeal = await Meal.findById(req.body.items[i].meal);
         if(!tempMeal){
             return res.status(400).json({ message: 'Meal with id '+ req.body.items[i].meal + ' does not exist'});
         } 
@@ -216,8 +215,6 @@ router.put('/:id', async (req, res) => {
         for(let j=0; j<tempRestaurant.menu.length; j++){
             if(tempRestaurant.menu[j].meal.toString() === req.body.items[i].meal){
                 mealFound = true;
-                //set the price at the moment of the order
-                req.body.items[i].price = tempRestaurant.menu[j].price;
                 break;
             }
         }
@@ -225,7 +222,7 @@ router.put('/:id', async (req, res) => {
             return res.status(400).json({ message: 'Meal with id '+ req.body.items[i].meal + ' is not in the restaurant menu'});
         }
     }
-    const order = await Order.findByIdAndUpdate(id, req.body);
+    const order = await Order.findByIdAndUpdate(id, req.body, { new: true });
     if (!order) {  
         return res.status(404).json({ message: 'Order not found' });
     }   
@@ -272,3 +269,61 @@ router.delete('/:id', async (req, res) => {
 });
 
 module.exports = router;
+
+/**
+ * @swagger
+ * /api/orders/{id}/status:
+ *   patch:
+ *     summary: Aggiorna solo lo stato di un ordine
+ *     tags:
+ *       - Orders
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID dell'ordine
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               status:
+ *                 type: string
+ *                 enum: [pending, preparing, ready, delivered, cancelled]
+ *     responses:
+ *       200:
+ *         description: Stato ordine aggiornato correttamente
+ *       400:
+ *         description: Stato non valido
+ *       404:
+ *         description: Ordine non trovato
+ *       500:
+ *         description: Errore interno del server
+ */
+router.patch('/:id/status', async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { status } = req.body;
+        const validStatuses = ["pending", "preparing", "ready", "delivered", "cancelled"];
+        if (!validStatuses.includes(status)) {
+            return res.status(400).json({ message: 'Invalid status value' });
+        }
+        const order = await Order.findByIdAndUpdate(
+            id,
+            { status },
+            { new: true }
+        )
+        .populate('customerId')
+        .populate('items.meal');
+        if (!order) {
+            return res.status(404).json({ message: 'Order not found' });
+        }
+        res.status(200).json(order);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+});
